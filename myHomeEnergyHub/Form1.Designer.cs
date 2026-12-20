@@ -113,7 +113,7 @@ namespace myHomeEnergyHub
             this.chartSolar = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.tab_database_data = new System.Windows.Forms.TabPage();
             this.pnl_database_data = new System.Windows.Forms.Panel();
-            this.chartMain = new System.Windows.Forms.DataVisualization.Charting.Chart();
+            this.chartDatabaseData = new System.Windows.Forms.DataVisualization.Charting.Chart();
             this.clbDays = new System.Windows.Forms.CheckedListBox();
             this.clbMonths = new System.Windows.Forms.CheckedListBox();
             this.clbYears = new System.Windows.Forms.CheckedListBox();
@@ -154,7 +154,7 @@ namespace myHomeEnergyHub
             ((System.ComponentModel.ISupportInitialize)(this.chartSolar)).BeginInit();
             this.tab_database_data.SuspendLayout();
             this.pnl_database_data.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.chartMain)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chartDatabaseData)).BeginInit();
             this.grpbx_energy_type.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -185,6 +185,7 @@ namespace myHomeEnergyHub
             // 
             // btn_close
             // 
+            this.btn_close.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
             this.btn_close.Location = new System.Drawing.Point(1243, 3);
             this.btn_close.Name = "btn_close";
             this.btn_close.Size = new System.Drawing.Size(158, 71);
@@ -960,7 +961,7 @@ namespace myHomeEnergyHub
             // 
             // pnl_database_data
             // 
-            this.pnl_database_data.Controls.Add(this.chartMain);
+            this.pnl_database_data.Controls.Add(this.chartDatabaseData);
             this.pnl_database_data.Controls.Add(this.clbDays);
             this.pnl_database_data.Controls.Add(this.clbMonths);
             this.pnl_database_data.Controls.Add(this.clbYears);
@@ -973,21 +974,24 @@ namespace myHomeEnergyHub
             this.pnl_database_data.Size = new System.Drawing.Size(1421, 545);
             this.pnl_database_data.TabIndex = 1;
             // 
-            // chartMain
+            // chartDatabaseData
             // 
+            this.chartDatabaseData.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
             chartArea4.Name = "ChartArea1";
-            this.chartMain.ChartAreas.Add(chartArea4);
+            this.chartDatabaseData.ChartAreas.Add(chartArea4);
             legend4.Name = "Legend1";
-            this.chartMain.Legends.Add(legend4);
-            this.chartMain.Location = new System.Drawing.Point(411, 12);
-            this.chartMain.Name = "chartMain";
+            this.chartDatabaseData.Legends.Add(legend4);
+            this.chartDatabaseData.Location = new System.Drawing.Point(411, 12);
+            this.chartDatabaseData.Name = "chartDatabaseData";
             series4.ChartArea = "ChartArea1";
             series4.Legend = "Legend1";
             series4.Name = "Series1";
-            this.chartMain.Series.Add(series4);
-            this.chartMain.Size = new System.Drawing.Size(1007, 507);
-            this.chartMain.TabIndex = 13;
-            this.chartMain.Text = "chart1";
+            this.chartDatabaseData.Series.Add(series4);
+            this.chartDatabaseData.Size = new System.Drawing.Size(1007, 507);
+            this.chartDatabaseData.TabIndex = 13;
+            this.chartDatabaseData.Text = "chart1";
             // 
             // clbDays
             // 
@@ -997,6 +1001,7 @@ namespace myHomeEnergyHub
             this.clbDays.Name = "clbDays";
             this.clbDays.Size = new System.Drawing.Size(173, 165);
             this.clbDays.TabIndex = 12;
+            this.clbDays.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.clbDays_ItemCheck);
             // 
             // clbMonths
             // 
@@ -1006,6 +1011,7 @@ namespace myHomeEnergyHub
             this.clbMonths.Name = "clbMonths";
             this.clbMonths.Size = new System.Drawing.Size(173, 165);
             this.clbMonths.TabIndex = 11;
+            this.clbMonths.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.clbMonths_ItemCheck);
             // 
             // clbYears
             // 
@@ -1015,6 +1021,7 @@ namespace myHomeEnergyHub
             this.clbYears.Name = "clbYears";
             this.clbYears.Size = new System.Drawing.Size(173, 165);
             this.clbYears.TabIndex = 10;
+            this.clbYears.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.clbYears_ItemCheck);
             // 
             // btnDrawChart
             // 
@@ -1057,6 +1064,7 @@ namespace myHomeEnergyHub
             this.rdoSolar.TabIndex = 2;
             this.rdoSolar.Text = "Solar";
             this.rdoSolar.UseVisualStyleBackColor = true;
+            this.rdoSolar.CheckedChanged += new System.EventHandler(this.EnergySource_CheckedChanged);
             // 
             // rdoGas
             // 
@@ -1067,6 +1075,7 @@ namespace myHomeEnergyHub
             this.rdoGas.TabIndex = 1;
             this.rdoGas.Text = "Gas";
             this.rdoGas.UseVisualStyleBackColor = true;
+            this.rdoGas.CheckedChanged += new System.EventHandler(this.EnergySource_CheckedChanged);
             // 
             // rdoElectricity
             // 
@@ -1079,6 +1088,7 @@ namespace myHomeEnergyHub
             this.rdoElectricity.TabStop = true;
             this.rdoElectricity.Text = "Electricity";
             this.rdoElectricity.UseVisualStyleBackColor = true;
+            this.rdoElectricity.CheckedChanged += new System.EventHandler(this.EnergySource_CheckedChanged);
             // 
             // Form1
             // 
@@ -1126,7 +1136,7 @@ namespace myHomeEnergyHub
             ((System.ComponentModel.ISupportInitialize)(this.chartSolar)).EndInit();
             this.tab_database_data.ResumeLayout(false);
             this.pnl_database_data.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.chartMain)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.chartDatabaseData)).EndInit();
             this.grpbx_energy_type.ResumeLayout(false);
             this.grpbx_energy_type.PerformLayout();
             this.ResumeLayout(false);
@@ -1206,7 +1216,7 @@ namespace myHomeEnergyHub
         private System.Windows.Forms.DataVisualization.Charting.Chart chartGas;
         private System.Windows.Forms.TabPage tab_database_data;
         private System.Windows.Forms.Panel pnl_database_data;
-        private System.Windows.Forms.DataVisualization.Charting.Chart chartMain;
+        private System.Windows.Forms.DataVisualization.Charting.Chart chartDatabaseData;
         private System.Windows.Forms.CheckedListBox clbDays;
         private System.Windows.Forms.CheckedListBox clbMonths;
         private System.Windows.Forms.CheckedListBox clbYears;

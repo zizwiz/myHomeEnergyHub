@@ -7,6 +7,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Windows.Forms.DataVisualization.Charting;
 using CenteredMessagebox;
 using myHomeEnergyHub.Data;
 using Newtonsoft.Json;
@@ -16,6 +17,7 @@ namespace myHomeEnergyHub
 {
     public partial class Form1 : Form
     {
+        private bool updatingDateLists = false;
 
         public Form1()
         {
@@ -433,12 +435,427 @@ namespace myHomeEnergyHub
 
         private void btnLoadDatabase_Click(object sender, EventArgs e)
         {
-
+            try
+            {
+                LoadAvailableYears();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to load database:\n" + ex.Message);
+            }
         }
 
         private void btnDrawChart_Click(object sender, EventArgs e)
         {
+            try
+            {
+                if (clbYears.CheckedItems.Count == 0)
+                {
+                    MessageBox.Show("Please select a year.");
+                    return;
+                }
 
+                string source = GetSelectedEnergySource();
+
+                int year = (int)clbYears.CheckedItems[0];
+
+                int month = 1;
+                int day = 1;
+
+                string dimension = "year";
+
+                if (clbMonths.CheckedItems.Count > 0)
+                {
+                    month = ((MonthItem)
+                        clbMonths.CheckedItems[0]).Number;
+
+                    dimension = "month";
+                }
+
+                if (clbDays.CheckedItems.Count > 0)
+                {
+                    if (dimension != "month")
+                    {
+                        MessageBox.Show(
+                            "Please select a month first.");
+                        return;
+                    }
+
+                    day = (int)clbDays.CheckedItems[0];
+
+                    dimension = "day";
+                }
+
+                DateTime date = new DateTime(year, month, day);
+
+                List<HistoryPoint> rows;
+
+                if (source == "Solar")
+                {
+                    rows = DatabaseHistory.LoadSolarData(
+                        date, dimension);
+                }
+                else
+                {
+                    rows = DatabaseHistory.LoadOctopusData(
+                        source, date, dimension);
+                }
+
+                if (rows.Count == 0)
+                {
+                    ChartUtils.PrepareChart(
+                        chartDatabaseData, dimension);
+
+                    MessageBox.Show(
+                        "No stored data is available for " +
+                        "the selected period.");
+
+                    return;
+                }
+
+                DrawDatabaseChart(
+                    rows, source, dimension, date);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to draw chart:\n" + ex.Message);
+            }
+        }
+
+        private string GetSelectedEnergySource()
+        {
+            if (rdoElectricity.Checked)
+                return "Electricity";
+
+            if (rdoGas.Checked)
+                return "Gas";
+
+            if (rdoSolar.Checked)
+                return "Solar";
+
+            throw new InvalidOperationException(
+                "Please select an energy source.");
+        }
+
+        private void LoadAvailableYears()
+        {
+            updatingDateLists = true;
+
+            try
+            {
+                clbYears.Items.Clear();
+                clbMonths.Items.Clear();
+                clbDays.Items.Clear();
+
+                string source = GetSelectedEnergySource();
+
+                var years = DatabaseHistory.GetYears(source);
+
+                foreach (int year in years)
+                {
+                    clbYears.Items.Add(year);
+                }
+            }
+            finally
+            {
+                updatingDateLists = false;
+            }
+        }
+
+        private void clbYears_ItemCheck(
+            object sender, ItemCheckEventArgs e)
+        {
+            if (updatingDateLists)
+                return;
+
+            BeginInvoke(new Action(() =>
+            {
+                if (updatingDateLists)
+                    return;
+
+                updatingDateLists = true;
+
+                try
+                {
+                    // Allow only one year to be checked.
+                    if (e.NewValue == CheckState.Checked)
+                    {
+                        for (int i = 0; i < clbYears.Items.Count; i++)
+                        {
+                            if (i != e.Index)
+                                clbYears.SetItemChecked(i, false);
+                        }
+                    }
+
+                    clbMonths.Items.Clear();
+                    clbDays.Items.Clear();
+
+                    if (clbYears.CheckedItems.Count == 0)
+                        return;
+
+                    int year = (int)clbYears.CheckedItems[0];
+
+                    string source = GetSelectedEnergySource();
+
+                    var months = DatabaseHistory.GetMonths(
+                        source, year);
+
+                    foreach (int month in months)
+                    {
+                        clbMonths.Items.Add(
+                            new MonthItem(month));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message);
+                }
+                finally
+                {
+                    updatingDateLists = false;
+                }
+            }));
+        }
+
+        private void clbMonths_ItemCheck(
+            object sender, ItemCheckEventArgs e)
+        {
+            if (updatingDateLists)
+                return;
+
+            BeginInvoke(new Action(() =>
+            {
+                if (updatingDateLists)
+                    return;
+
+                updatingDateLists = true;
+
+                try
+                {
+                    if (e.NewValue == CheckState.Checked)
+                    {
+                        for (int i = 0; i < clbMonths.Items.Count; i++)
+                        {
+                            if (i != e.Index)
+                                clbMonths.SetItemChecked(i, false);
+                        }
+                    }
+
+                    clbDays.Items.Clear();
+
+                    if (clbYears.CheckedItems.Count == 0 ||
+                        clbMonths.CheckedItems.Count == 0)
+                        return;
+
+                    int year = (int)clbYears.CheckedItems[0];
+
+                    int month =
+                        ((MonthItem)clbMonths.CheckedItems[0]).Number;
+
+                    string source = GetSelectedEnergySource();
+
+                    var days = DatabaseHistory.GetDays(
+                        source, year, month);
+
+                    foreach (int day in days)
+                    {
+                        clbDays.Items.Add(day);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(ex.Message);
+                }
+                finally
+                {
+                    updatingDateLists = false;
+                }
+            }));
+        }
+
+        private void clbDays_ItemCheck(
+            object sender, ItemCheckEventArgs e)
+        {
+            if (updatingDateLists)
+                return;
+
+            BeginInvoke(new Action(() =>
+            {
+                updatingDateLists = true;
+
+                try
+                {
+                    if (e.NewValue == CheckState.Checked)
+                    {
+                        for (int i = 0; i < clbDays.Items.Count; i++)
+                        {
+                            if (i != e.Index)
+                                clbDays.SetItemChecked(i, false);
+                        }
+                    }
+                }
+                finally
+                {
+                    updatingDateLists = false;
+                }
+            }));
+        }
+
+        private void EnergySource_CheckedChanged(
+            object sender, EventArgs e)
+        {
+            RadioButton radio = sender as RadioButton;
+
+            if (radio != null && radio.Checked)
+            {
+                LoadAvailableYears();
+            }
+        }
+
+        private void DrawDatabaseChart(
+    List<HistoryPoint> rows,
+    string source,
+    string dimension,
+    DateTime date)
+        {
+            ChartUtils.PrepareChart(chartDatabaseData, dimension);
+
+            var area = chartDatabaseData.ChartAreas[0];
+
+            area.AxisY.Title = "Energy (kWh)";
+
+            if (dimension == "day")
+            {
+                area.AxisX.Title = "Time";
+
+                area.AxisX.LabelStyle.Format = "HH:mm";
+                area.AxisX.IntervalType = DateTimeIntervalType.Hours;
+                area.AxisX.Interval = 1;
+
+                area.AxisX.Minimum = date.Date.ToOADate();
+                area.AxisX.Maximum = date.Date.AddDays(1).ToOADate();
+            }
+            else
+            {
+                area.AxisX.Title =
+                    dimension == "month" ? "Day" : "Month";
+
+                area.AxisX.IntervalType = DateTimeIntervalType.Number;
+                area.AxisX.Interval = 1;
+
+                area.AxisX.Minimum = 1;
+
+                area.AxisX.Maximum = dimension == "month"
+                    ? DateTime.DaysInMonth(date.Year, date.Month)
+                    : 12;
+            }
+
+            if (source == "Electricity")
+            {
+                AddDatabaseSeries(
+                    "Import", Color.Red,
+                    rows, r => r.Import, dimension);
+
+                AddDatabaseSeries(
+                    "Export", Color.Green,
+                    rows, r => r.Export, dimension);
+            }
+            else if (source == "Gas")
+            {
+                AddDatabaseSeries(
+                    "Gas", Color.Orange,
+                    rows, r => r.Gas, dimension);
+            }
+            else if (source == "Solar")
+            {
+                AddDatabaseSeries(
+                    "Solar", Color.Gold,
+                    rows, r => r.Solar, dimension);
+
+                AddDatabaseSeries(
+                    "Loads", Color.Blue,
+                    rows, r => r.Loads, dimension);
+
+                AddDatabaseSeries(
+                    "Grid Import", Color.Red,
+                    rows, r => r.GridImport, dimension);
+
+                AddDatabaseSeries(
+                    "Feed-in", Color.Green,
+                    rows, r => r.FeedIn, dimension);
+            }
+
+            if (dimension == "day")
+            {
+                ChartUtils.AddSunriseSunsetShading(
+                    chartDatabaseData,
+                    date,
+                    double.Parse(txtbx_latitude.Text),
+                    double.Parse(txtbx_longitude.Text));
+            }
+
+            ChartUtils.SetChartTitle(
+                chartDatabaseData, dimension, date);
+        }
+
+        private void AddDatabaseSeries(
+            string name,
+            Color color,
+            List<HistoryPoint> rows,
+            Func<HistoryPoint, decimal?> valueSelector,
+            string dimension)
+        {
+            var series = new Series(name)
+            {
+                ChartType = SeriesChartType.Line,
+                Color = color,
+                BorderWidth = 2,
+                XValueType = dimension == "day"
+                    ? ChartValueType.DateTime
+                    : ChartValueType.Double,
+                IsXValueIndexed = false
+            };
+
+            foreach (var row in rows)
+            {
+                decimal? value = valueSelector(row);
+
+                double x;
+
+                if (dimension == "day")
+                    x = row.Date.ToOADate();
+                else if (dimension == "month")
+                    x = row.Date.Day;
+                else
+                    x = row.Date.Month;
+
+                int index = series.Points.AddXY(
+                    x, (double)(value ?? 0m));
+
+                var point = series.Points[index];
+
+                if (!value.HasValue)
+                {
+                    point.IsEmpty = true;
+                    continue;
+                }
+
+                string label;
+
+                if (dimension == "day")
+                    label = row.Date.ToString("dd/MM/yyyy HH:mm");
+                else if (dimension == "month")
+                    label = row.Date.ToString("dd/MM/yyyy");
+                else
+                    label = row.Date.ToString("MMMM yyyy");
+
+                point.ToolTip =
+                    $"{name}\n{label}\n{value.Value:0.###} kWh";
+            }
+
+            chartDatabaseData.Series.Add(series);
         }
     }
 }

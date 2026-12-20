@@ -1,7 +1,5 @@
 ﻿using System;
 using System.Data.SQLite;
-using System.Windows.Forms;
-using static myHomeEnergyHub.Form1;
 
 namespace myHomeEnergyHub
 {
@@ -58,6 +56,9 @@ namespace myHomeEnergyHub
             ";
                 
                 using (var cmd = new SQLiteCommand(sqlElectric, conn))
+                    cmd.ExecuteNonQuery();
+
+                using (var cmd = new SQLiteCommand(sqlGas, conn))
                     cmd.ExecuteNonQuery();
 
                 using (var cmd = new SQLiteCommand(sqlSolar, conn))
@@ -202,20 +203,6 @@ namespace myHomeEnergyHub
 
                     long count = (long)checkCmd.ExecuteScalar();
 
-                    //if (count > 0)
-                    //{
-                    //    // Use your existing overwrite dialog
-                    //    using (var dlg = new FormOverwriteDialog(
-                    //        $"Solar data for {row.Date:yyyy-MM-dd} ({row.Period}) already exists.\nWhat would you like to do?"))
-                    //    {
-                    //        dlg.ShowDialog();
-                    //        Database.overwriteMode = dlg.Choice;
-
-                    //        if (Database.overwriteMode == OverwriteChoice.Skip ||
-                    //            Database.overwriteMode == OverwriteChoice.SkipAll)
-                    //            return;
-                    //    }
-                    //}
                     if (count > 0)
                     {
                         if (overwriteMode == OverwriteChoice.SkipAll)

@@ -49,6 +49,7 @@
   <ItemGroup>
     <Compile Include="CombinedConsumption.cs" />
     <Compile Include="Database.cs" />
+    <Compile Include="Data\DatabaseHistory.cs" />
     <Compile Include="Data\PrivateData.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
@@ -64,6 +65,8 @@
     </Compile>
     <Compile Include="FoxEssClient.cs" />
     <Compile Include="FoxEssModels.cs" />
+    <Compile Include="HistoryPoint.cs" />
+    <Compile Include="MonthItem.cs" />
     <Compile Include="OctopusClient.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
