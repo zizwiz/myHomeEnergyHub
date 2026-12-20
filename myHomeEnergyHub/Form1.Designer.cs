@@ -342,9 +342,6 @@ namespace myHomeEnergyHub
             // 
             // btn_fill_data
             // 
-            this.btn_fill_data.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
             this.btn_fill_data.Location = new System.Drawing.Point(429, 379);
             this.btn_fill_data.Name = "btn_fill_data";
             this.btn_fill_data.Size = new System.Drawing.Size(158, 43);

@@ -11,6 +11,7 @@ using System.Windows.Forms.DataVisualization.Charting;
 using CenteredMessagebox;
 using myHomeEnergyHub.Data;
 using Newtonsoft.Json;
+using System.Globalization;
 
 
 namespace myHomeEnergyHub
@@ -18,6 +19,7 @@ namespace myHomeEnergyHub
     public partial class Form1 : Form
     {
         private bool updatingDateLists = false;
+
 
         public Form1()
         {
@@ -48,6 +50,47 @@ namespace myHomeEnergyHub
                 txtbx_electric_import_mpan, txtbx_electric_export_mpan,
                 txtbx_gas_serial_num, txtbx_gas_mprn, txtbx_foxess_api_key,
                 txtbx_foxess_device_id, txtbx_longitude, txtbx_latitude);
+        }
+
+        // check co-ordinates are valid
+        private bool TryGetCoordinates(
+            out double latitude,
+            out double longitude)
+        {
+            latitude = 0;
+            longitude = 0;
+
+            string latText = txtbx_latitude.Text.Trim();
+            string lonText = txtbx_longitude.Text.Trim();
+
+            bool validLat = double.TryParse(
+                latText,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out latitude);
+
+            bool validLon = double.TryParse(
+                lonText,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out longitude);
+
+            if (!validLat || !validLon)
+                return false;
+
+            if (double.IsNaN(latitude) ||
+                double.IsInfinity(latitude) ||
+                double.IsNaN(longitude) ||
+                double.IsInfinity(longitude))
+                return false;
+
+            if (latitude < -90 || latitude > 90)
+                return false;
+
+            if (longitude < -180 || longitude > 180)
+                return false;
+
+            return true;
         }
 
         private async void btnDownloadElectric_Click(object sender, EventArgs e)
@@ -595,7 +638,8 @@ namespace myHomeEnergyHub
             }
             catch (Exception ex)
             {
-                MsgBox.Show("Unable to draw chart:\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MsgBox.Show("Unable to draw chart:\n\n" + ex.ToString(), "Error", 
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -803,14 +847,23 @@ namespace myHomeEnergyHub
 
             if (dimension == "day")
             {
-                area.AxisX.Title = "Time";
+                double latitude;
+                double longitude;
 
-                area.AxisX.LabelStyle.Format = "HH:mm";
-                area.AxisX.IntervalType = DateTimeIntervalType.Hours;
-                area.AxisX.Interval = 1;
-
-                area.AxisX.Minimum = date.Date.ToOADate();
-                area.AxisX.Maximum = date.Date.AddDays(1).ToOADate();
+                if (TryGetCoordinates(out latitude, out longitude))
+                {
+                    ChartUtils.AddSunriseSunsetShading(
+                        chartDatabaseData,
+                        date,
+                        latitude,
+                        longitude);
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine(
+                        "Sunrise/sunset shading skipped: " +
+                        "invalid latitude or longitude.");
+                }
             }
             else
             {
@@ -862,13 +915,38 @@ namespace myHomeEnergyHub
                     rows, r => r.FeedIn, dimension);
             }
 
+            //if (dimension == "day")
+            //{
+            //    ChartUtils.AddSunriseSunsetShading(
+            //        chartDatabaseData,
+            //        date,
+            //        double.Parse(txtbx_latitude.Text),
+            //        double.Parse(txtbx_longitude.Text));
+            //}
+
             if (dimension == "day")
             {
-                ChartUtils.AddSunriseSunsetShading(
-                    chartDatabaseData,
-                    date,
-                    double.Parse(txtbx_latitude.Text),
-                    double.Parse(txtbx_longitude.Text));
+                double latitude;
+                double longitude;
+
+                if (TryGetCoordinates(out latitude, out longitude))
+                {
+                    ChartUtils.AddSunriseSunsetShading(
+                        chartDatabaseData,
+                        date,
+                        latitude,
+                        longitude);
+                }
+                else
+                {
+                    MessageBox.Show(
+                        "Unable to calculate sunrise and sunset.\n\n" +
+                        "Latitude: " + txtbx_latitude.Text + "\n" +
+                        "Longitude: " + txtbx_longitude.Text,
+                        "Invalid Coordinates",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
             }
 
             ChartUtils.SetChartTitle(
