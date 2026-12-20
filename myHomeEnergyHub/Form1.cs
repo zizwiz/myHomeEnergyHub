@@ -94,6 +94,15 @@ namespace myHomeEnergyHub
                 // Merge into Import/Export columns
                 var merged = MergeImportExport(importData, exportData);
 
+                MessageBox.Show(
+                    $"Download completed successfully.\n\n" +
+                    $"Import readings: {importData.Length}\n" +
+                    $"Export readings: {exportData.Length}\n" +
+                    $"Combined intervals: {merged.Count}",
+                    "Octopus Download",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
                 Database.overwriteMode = OverwriteChoice.Ask; //reset
 
                 foreach (var row in merged)
@@ -125,6 +134,13 @@ namespace myHomeEnergyHub
 
             var gasData = await client.GetConsumptionAsync(url);
 
+            MessageBox.Show(
+                $"Download completed successfully.\n\n" +
+                $"Gas readings: {gasData.results.Length}",
+                "Octopus Download",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
+
             Database.overwriteMode = OverwriteChoice.Ask; //reset
             foreach (var row in gasData.results) // add to database
             {
@@ -134,16 +150,77 @@ namespace myHomeEnergyHub
             dgvGas.DataSource = gasData.results;
         }
 
-        private string BuildElectricUrl(string mpan, string serial, DateTime from, DateTime to)
+        private string ToOctopusUtc(DateTime localDate)
         {
-            return $"https://api.octopus.energy/v1/electricity-meter-points/{mpan}/meters/{serial}/consumption/" +
-                   $"?period_from={from:yyyy-MM-ddTHH:mm:ss}&period_to={to:yyyy-MM-ddTHH:mm:ss}";
+            TimeZoneInfo uk =
+                TimeZoneInfo.FindSystemTimeZoneById(
+                    "GMT Standard Time");
+
+            DateTime unspecified = DateTime.SpecifyKind(
+                localDate, DateTimeKind.Unspecified);
+
+            if (uk.IsInvalidTime(unspecified))
+            {
+                throw new ArgumentException(
+                    "The selected time does not exist because " +
+                    "the clocks change on this date.");
+            }
+
+            if (uk.IsAmbiguousTime(unspecified))
+            {
+                throw new ArgumentException(
+                    "The selected time occurs twice because " +
+                    "the clocks change on this date. " +
+                    "Please select an unambiguous time.");
+            }
+
+            DateTime utc = TimeZoneInfo.ConvertTimeToUtc(
+                unspecified, uk);
+
+            return utc.ToString(
+                "yyyy-MM-ddTHH:mm:ssZ",
+                System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        private string BuildGasUrl(string mprn, string serial, DateTime from, DateTime to)
+        private DateTime GetInclusiveApiEnd(DateTime from, DateTime to)
         {
-            return $"https://api.octopus.energy/v1/gas-meter-points/{mprn}/meters/{serial}/consumption/" +
-                   $"?period_from={from:yyyy-MM-ddTHH:mm:ss}&period_to={to:yyyy-MM-ddTHH:mm:ss}";
+            if (to <= from)
+            {
+                throw new ArgumentException(
+                    "The end date and time must be after the start.");
+            }
+
+            return to.AddSeconds(-1);
+        }
+
+        private string BuildElectricUrl(
+            string mpan,
+            string serial,
+            DateTime from,
+            DateTime to)
+        {
+            return
+                $"https://api.octopus.energy/v1/electricity-meter-points/" +
+                $"{mpan}/meters/{serial}/consumption/" +
+                $"?period_from={ToOctopusUtc(from)}" +
+                $"&period_to={ToOctopusUtc(GetInclusiveApiEnd(from, to))}" +
+                $"&page_size=1000" +
+                $"&order_by=period";
+        }
+
+        private string BuildGasUrl(
+            string mprn,
+            string serial,
+            DateTime from,
+            DateTime to)
+        {
+            return
+                $"https://api.octopus.energy/v1/gas-meter-points/" +
+                $"{mprn}/meters/{serial}/consumption/" +
+                $"?period_from={ToOctopusUtc(from)}" +
+                $"&period_to={ToOctopusUtc(GetInclusiveApiEnd(from, to))}" +
+                $"&page_size=1000" +
+                $"&order_by=period";
         }
 
         private DateTime BuildDateTime(DateTimePicker date, ComboBox hour, ComboBox minute)
@@ -514,13 +591,11 @@ namespace myHomeEnergyHub
                     return;
                 }
 
-                DrawDatabaseChart(
-                    rows, source, dimension, date);
+                DrawDatabaseChart(rows, source, dimension, date);
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    "Unable to draw chart:\n" + ex.Message);
+                MsgBox.Show("Unable to draw chart:\n" + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
