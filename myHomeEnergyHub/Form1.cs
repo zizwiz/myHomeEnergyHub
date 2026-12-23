@@ -134,6 +134,7 @@ namespace myHomeEnergyHub
                     exportData = dataExport.results;
                 }
 
+
                 // Merge into Import/Export columns
                 var merged = MergeImportExport(importData, exportData);
 
@@ -154,6 +155,32 @@ namespace myHomeEnergyHub
                 }
 
                 dgvElectric.DataSource = merged;
+
+                //----------------------------------------------------------------
+                // Debug
+                //----------------------------------------------------------------
+
+                rchtxtbx_output.AppendText("Import\n");
+                foreach (var row in importData)
+                {
+                    rchtxtbx_output.AppendText(row.interval_start + " : " + row.consumption + "\n");
+                }
+
+                rchtxtbx_output.AppendText("\nExport\n");
+                foreach (var row in exportData)
+                {
+                    rchtxtbx_output.AppendText(row.interval_start + " : " + row.consumption + "\n");
+                }
+
+                rchtxtbx_output.AppendText($"\n\nImport readings: {importData.Length}\n" +
+                                           $"Export readings: {exportData.Length}\n" +
+                                           $"Combined intervals: {merged.Count}\n\n");
+
+                rchtxtbx_output.AppendText("\nMerged\n");
+                foreach (var row in merged)
+                {
+                    rchtxtbx_output.AppendText(row.interval_start + " : E: " + row.Export + " : I: " + row.Import + "\n");
+                }
 
             }
             catch (Exception ex)
@@ -1010,5 +1037,147 @@ namespace myHomeEnergyHub
 
             chartDatabaseData.Series.Add(series);
         }
+
+
+        // ----------------------------------------------------------------
+        // Check For Missing Readings
+        // ----------------------------------------------------------------
+        private string BuildMissingReadingsUrl(
+            string meterType,
+            string meterPoint,
+            string serial,
+            DateTime fromUtc,
+            DateTime toUtc)
+        {
+            string endpoint;
+
+            if (meterType == "electricity")
+            {
+                endpoint =
+                    "electricity-meter-points/" +
+                    Uri.EscapeDataString(meterPoint);
+            }
+            else if (meterType == "gas")
+            {
+                endpoint =
+                    "gas-meter-points/" +
+                    Uri.EscapeDataString(meterPoint);
+            }
+            else
+            {
+                throw new ArgumentException("Invalid meter type.");
+            }
+
+            // Treat the end of the range as exclusive.
+            DateTime apiEnd = toUtc.AddSeconds(-1);
+
+            return
+                "https://api.octopus.energy/v1/" +
+                endpoint +
+                "/meters/" + Uri.EscapeDataString(serial) +
+                "/consumption/" +
+                "?period_from=" + Uri.EscapeDataString(
+                    fromUtc.ToString("yyyy-MM-ddTHH:mm:ssZ")) +
+                "&period_to=" + Uri.EscapeDataString(
+                    apiEnd.ToString("yyyy-MM-ddTHH:mm:ssZ")) +
+                "&page_size=1000&order_by=period";
+        }
+
+        private DateTime ConvertUkTimeToUtc(DateTime localDate)
+        {
+            TimeZoneInfo uk =
+                TimeZoneInfo.FindSystemTimeZoneById(
+                    "GMT Standard Time");
+
+            DateTime unspecified = DateTime.SpecifyKind(
+                localDate, DateTimeKind.Unspecified);
+
+            if (uk.IsInvalidTime(unspecified) ||
+                uk.IsAmbiguousTime(unspecified))
+            {
+                throw new ArgumentException(
+                    "The selected time is ambiguous or invalid " +
+                    "because of a clock change.");
+            }
+
+            return TimeZoneInfo.ConvertTimeToUtc(
+                unspecified, uk);
+        }
+
+        private void btnDownloadMissing_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                DateTime from = BuildDateTime(
+                    dtPicker_date_from,
+                    cmbobx_hour_from,
+                    cmbobx_minute_from);
+
+                DateTime to = BuildDateTime(
+                    dtPicker_date_to,
+                    cmbobx_hour_to,
+                    cmbobx_minute_to);
+
+                DateTime fromUtc = ConvertUkTimeToUtc(from);
+                DateTime toUtc = ConvertUkTimeToUtc(to);
+
+                if (toUtc <= fromUtc)
+                {
+                    MessageBox.Show(
+                        "The end date must be after the start date.");
+                    return;
+                }
+
+                if (fromUtc.Minute % 30 != 0 ||
+                    toUtc.Minute % 30 != 0 ||
+                    fromUtc.Second != 0 ||
+                    toUtc.Second != 0)
+                {
+                    MessageBox.Show(
+                        "Please use half-hour boundaries.");
+                    return;
+                }
+
+                var importMissing = MissingReadingFinder.FindMissing(
+                    MissingReadingFinder.ReadingType.ElectricityImport,
+                    fromUtc, toUtc);
+
+                var exportMissing = MissingReadingFinder.FindMissing(
+                    MissingReadingFinder.ReadingType.ElectricityExport,
+                    fromUtc, toUtc);
+
+                var gasMissing = MissingReadingFinder.FindMissing(
+                    MissingReadingFinder.ReadingType.Gas,
+                    fromUtc, toUtc);
+
+                int importCount = importMissing.Sum(
+                    p => p.MissingCount);
+
+                int exportCount = exportMissing.Sum(
+                    p => p.MissingCount);
+
+                int gasCount = gasMissing.Sum(
+                    p => p.MissingCount);
+
+                MessageBox.Show(
+                    "Missing readings found:\n\n" +
+                    "Electricity Import: " + importCount + "\n" +
+                    "Electricity Export: " + exportCount + "\n" +
+                    "Gas: " + gasCount + "\n\n" +
+                    "Missing periods:\n" +
+                    "Import: " + importMissing.Count + "\n" +
+                    "Export: " + exportMissing.Count + "\n" +
+                    "Gas: " + gasMissing.Count,
+                    "Database Gap Analysis");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to identify missing readings:\n" +
+                    ex.ToString());
+            }
+        }
+
+
     }
 }

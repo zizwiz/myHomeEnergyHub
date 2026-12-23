@@ -123,6 +123,8 @@ namespace myHomeEnergyHub
             this.rdoSolar = new System.Windows.Forms.RadioButton();
             this.rdoGas = new System.Windows.Forms.RadioButton();
             this.rdoElectricity = new System.Windows.Forms.RadioButton();
+            this.rchtxtbx_output = new System.Windows.Forms.RichTextBox();
+            this.btnDownloadMissing = new System.Windows.Forms.Button();
             this.tableLayoutPanel1.SuspendLayout();
             this.pnl_common_buttons.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -252,6 +254,8 @@ namespace myHomeEnergyHub
             // 
             // pnl_dashboard
             // 
+            this.pnl_dashboard.Controls.Add(this.btnDownloadMissing);
+            this.pnl_dashboard.Controls.Add(this.rchtxtbx_output);
             this.pnl_dashboard.Controls.Add(this.grpbx_solar);
             this.pnl_dashboard.Controls.Add(this.btnDownloadGas);
             this.pnl_dashboard.Controls.Add(this.btn_fill_data);
@@ -1087,6 +1091,26 @@ namespace myHomeEnergyHub
             this.rdoElectricity.UseVisualStyleBackColor = true;
             this.rdoElectricity.CheckedChanged += new System.EventHandler(this.EnergySource_CheckedChanged);
             // 
+            // rchtxtbx_output
+            // 
+            this.rchtxtbx_output.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left)));
+            this.rchtxtbx_output.Location = new System.Drawing.Point(18, 461);
+            this.rchtxtbx_output.Name = "rchtxtbx_output";
+            this.rchtxtbx_output.Size = new System.Drawing.Size(588, 38);
+            this.rchtxtbx_output.TabIndex = 38;
+            this.rchtxtbx_output.Text = "";
+            // 
+            // btnDownloadMissing
+            // 
+            this.btnDownloadMissing.Location = new System.Drawing.Point(429, 320);
+            this.btnDownloadMissing.Name = "btnDownloadMissing";
+            this.btnDownloadMissing.Size = new System.Drawing.Size(157, 37);
+            this.btnDownloadMissing.TabIndex = 39;
+            this.btnDownloadMissing.Text = "Check Data";
+            this.btnDownloadMissing.UseVisualStyleBackColor = true;
+            this.btnDownloadMissing.Click += new System.EventHandler(this.btnDownloadMissing_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -1223,6 +1247,8 @@ namespace myHomeEnergyHub
         private System.Windows.Forms.RadioButton rdoSolar;
         private System.Windows.Forms.RadioButton rdoGas;
         private System.Windows.Forms.RadioButton rdoElectricity;
+        private System.Windows.Forms.RichTextBox rchtxtbx_output;
+        private System.Windows.Forms.Button btnDownloadMissing;
     }
 }
 

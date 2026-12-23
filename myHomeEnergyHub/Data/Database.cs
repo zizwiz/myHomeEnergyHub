@@ -254,6 +254,99 @@ namespace myHomeEnergyHub
             }
         }
 
+        public static void InsertMissingElectricity(
+            ConsumptionItem item,
+            bool isImport)
+        {
+            using (var conn = new SQLiteConnection(
+                       "Data Source=" + DbPath))
+            {
+                conn.Open();
 
+                string start = item.interval_start.ToString("o");
+                string end = item.interval_end.ToString("o");
+
+                // First ensure the interval exists.
+                string insertSql = @"
+            INSERT OR IGNORE INTO ElectricityConsumption
+            (interval_start, interval_end, import, export)
+            VALUES (@start, @end, NULL, NULL)";
+
+                using (var cmd = new SQLiteCommand(insertSql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@start", start);
+                    cmd.Parameters.AddWithValue("@end", end);
+
+                    cmd.ExecuteNonQuery();
+                }
+
+                // Only fill a missing value.
+                string updateSql = isImport
+                    ? @"UPDATE ElectricityConsumption
+                SET import = @value
+                WHERE interval_start = @start
+                  AND import IS NULL"
+                    : @"UPDATE ElectricityConsumption
+                SET export = @value
+                WHERE interval_start = @start
+                  AND export IS NULL";
+
+                using (var cmd = new SQLiteCommand(updateSql, conn))
+                {
+                    cmd.Parameters.AddWithValue(
+                        "@value", item.consumption);
+
+                    cmd.Parameters.AddWithValue("@start", start);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        public static void InsertMissingGas(
+            ConsumptionItem item)
+        {
+            using (var conn = new SQLiteConnection(
+                       "Data Source=" + DbPath))
+            {
+                conn.Open();
+
+                string sql = @"
+            INSERT OR IGNORE INTO GasConsumption
+            (interval_start, interval_end, consumption)
+            VALUES (@start, @end, @consumption)";
+
+                using (var cmd = new SQLiteCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue(
+                        "@start", item.interval_start.ToString("o"));
+
+                    cmd.Parameters.AddWithValue(
+                        "@end", item.interval_end.ToString("o"));
+
+                    cmd.Parameters.AddWithValue(
+                        "@consumption", item.consumption);
+
+                    cmd.ExecuteNonQuery();
+                }
+
+                string updateSql = @"
+            UPDATE GasConsumption
+            SET consumption = @consumption
+            WHERE interval_start = @start
+              AND consumption IS NULL";
+
+                using (var cmd = new SQLiteCommand(updateSql, conn))
+                {
+                    cmd.Parameters.AddWithValue(
+                        "@start", item.interval_start.ToString("o"));
+
+                    cmd.Parameters.AddWithValue(
+                        "@consumption", item.consumption);
+
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
     }
 }
