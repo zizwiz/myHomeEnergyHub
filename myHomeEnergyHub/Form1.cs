@@ -1104,8 +1104,11 @@ namespace myHomeEnergyHub
                 unspecified, uk);
         }
 
-        private void btnDownloadMissing_Click(object sender, EventArgs e)
+        private async void btnDownloadMissing_Click(
+    object sender, EventArgs e)
         {
+            btnDownloadMissing.Enabled = false;
+
             try
             {
                 DateTime from = BuildDateTime(
@@ -1128,56 +1131,167 @@ namespace myHomeEnergyHub
                     return;
                 }
 
-                if (fromUtc.Minute % 30 != 0 ||
-                    toUtc.Minute % 30 != 0 ||
-                    fromUtc.Second != 0 ||
-                    toUtc.Second != 0)
+                TimeSpan halfHour = TimeSpan.FromMinutes(30);
+
+                if (fromUtc.Ticks % halfHour.Ticks != 0 ||
+                    toUtc.Ticks % halfHour.Ticks != 0)
                 {
                     MessageBox.Show(
-                        "Please use half-hour boundaries.");
+                        "Please select half-hour boundaries.");
                     return;
                 }
 
-                var importMissing = MissingReadingFinder.FindMissing(
+                // Only include intervals that have fully completed.
+                DateTime nowUtc = DateTime.UtcNow;
+
+                long completedTicks =
+                    nowUtc.Ticks / halfHour.Ticks * halfHour.Ticks;
+
+                DateTime completedUntil =
+                    new DateTime(completedTicks, DateTimeKind.Utc);
+
+                if (toUtc > completedUntil)
+                    toUtc = completedUntil;
+
+                if (toUtc <= fromUtc)
+                {
+                    MessageBox.Show(
+                        "No completed half-hour intervals exist " +
+                        "in the selected date range.");
+                    return;
+                }
+
+                var importBefore = MissingReadingFinder.FindMissing(
                     MissingReadingFinder.ReadingType.ElectricityImport,
                     fromUtc, toUtc);
 
-                var exportMissing = MissingReadingFinder.FindMissing(
+                var exportBefore = MissingReadingFinder.FindMissing(
                     MissingReadingFinder.ReadingType.ElectricityExport,
                     fromUtc, toUtc);
 
-                var gasMissing = MissingReadingFinder.FindMissing(
+                var gasBefore = MissingReadingFinder.FindMissing(
                     MissingReadingFinder.ReadingType.Gas,
                     fromUtc, toUtc);
 
-                int importCount = importMissing.Sum(
-                    p => p.MissingCount);
+                int countImport = importBefore.Sum(p => p.MissingCount);
+                int countExport = exportBefore.Sum(p => p.MissingCount);
+                int countGas = gasBefore.Sum(p => p.MissingCount);
 
-                int exportCount = exportMissing.Sum(
-                    p => p.MissingCount);
+                DialogResult answer = MessageBox.Show(
+                    "Missing readings detected:\n\n" +
+                    "Electricity Import: " + countImport + "\n" +
+                    "Electricity Export: " + countExport + "\n" +
+                    "Gas: " + countGas + "\n\n" +
+                    "Download available missing readings?",
+                    "Missing Readings",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
 
-                int gasCount = gasMissing.Sum(
-                    p => p.MissingCount);
+                if (answer != DialogResult.Yes)
+                    return;
+
+                int savedImport = 0;
+                int savedExport = 0;
+                int savedGas = 0;
+
+                using (var client =
+                    new OctopusClient(txtbx_api_key.Text.Trim()))
+                {
+                    savedImport = await RecoverMissingAsync(
+                        client,
+                        MissingReadingFinder.ReadingType.ElectricityImport,
+                        fromUtc,
+                        toUtc,
+                        txtbx_electric_import_mpan.Text.Trim(),
+                        txtbx_electric_serial_num.Text.Trim());
+
+                    savedExport = await RecoverMissingAsync(
+                        client,
+                        MissingReadingFinder.ReadingType.ElectricityExport,
+                        fromUtc,
+                        toUtc,
+                        txtbx_electric_export_mpan.Text.Trim(),
+                        txtbx_electric_serial_num.Text.Trim());
+
+                    savedGas = await RecoverMissingAsync(
+                        client,
+                        MissingReadingFinder.ReadingType.Gas,
+                        fromUtc,
+                        toUtc,
+                        txtbx_gas_mprn.Text.Trim(),
+                        txtbx_gas_serial_num.Text.Trim());
+                }
+
+                // Recheck the database after downloading.
+                int remainingImport =
+                    MissingReadingFinder.FindMissing(
+                        MissingReadingFinder.ReadingType.ElectricityImport,
+                        fromUtc, toUtc)
+                        .Sum(p => p.MissingCount);
+
+                int remainingExport =
+                    MissingReadingFinder.FindMissing(
+                        MissingReadingFinder.ReadingType.ElectricityExport,
+                        fromUtc, toUtc)
+                        .Sum(p => p.MissingCount);
+
+                int remainingGas =
+                    MissingReadingFinder.FindMissing(
+                        MissingReadingFinder.ReadingType.Gas,
+                        fromUtc, toUtc)
+                        .Sum(p => p.MissingCount);
 
                 MessageBox.Show(
-                    "Missing readings found:\n\n" +
-                    "Electricity Import: " + importCount + "\n" +
-                    "Electricity Export: " + exportCount + "\n" +
-                    "Gas: " + gasCount + "\n\n" +
-                    "Missing periods:\n" +
-                    "Import: " + importMissing.Count + "\n" +
-                    "Export: " + exportMissing.Count + "\n" +
-                    "Gas: " + gasMissing.Count,
-                    "Database Gap Analysis");
+                    "Missing reading recovery completed.\n\n" +
+                    "Electricity Import\n" +
+                    "Recovered: " + savedImport + "\n" +
+                    "Still missing: " + remainingImport + "\n\n" +
+                    "Electricity Export\n" +
+                    "Recovered: " + savedExport + "\n" +
+                    "Still missing: " + remainingExport + "\n\n" +
+                    "Gas\n" +
+                    "Recovered: " + savedGas + "\n" +
+                    "Still missing: " + remainingGas,
+                    "Recovery Results",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    "Unable to identify missing readings:\n" +
-                    ex.ToString());
+                    "Unable to complete missing reading recovery:\n\n" +
+                    ex.ToString(),
+                    "Recovery Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnDownloadMissing.Enabled = true;
             }
         }
 
+        private async Task<int> RecoverMissingAsync(
+            OctopusClient client,
+            MissingReadingFinder.ReadingType type,
+            DateTime fromUtc,
+            DateTime toUtc,
+            string meterPoint,
+            string serial)
+        {
+            var missing = MissingReadingFinder.FindMissing(
+                type, fromUtc, toUtc);
+
+            if (missing.Count == 0)
+                return 0;
+
+            return await MissingReadingDownloader.DownloadAsync(
+                client,
+                type,
+                missing,
+                meterPoint,
+                serial);
+        }
 
     }
 }

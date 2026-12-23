@@ -53,6 +53,7 @@
     <Compile Include="Data\MissingPeriod.cs" />
     <Compile Include="Data\MissingReadingDownloader.cs" />
     <Compile Include="Data\MissingReadingFinder.cs" />
+    <Compile Include="Data\MissingReadingStorage.cs" />
     <Compile Include="Data\PrivateData.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
