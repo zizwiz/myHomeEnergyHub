@@ -125,6 +125,13 @@ namespace myHomeEnergyHub
             this.rdoElectricity = new System.Windows.Forms.RadioButton();
             this.rchtxtbx_output = new System.Windows.Forms.RichTextBox();
             this.btnDownloadMissing = new System.Windows.Forms.Button();
+            this.tab_report = new System.Windows.Forms.TabPage();
+            this.dgvMissingReadings = new System.Windows.Forms.DataGridView();
+            this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
+            this.panel2 = new System.Windows.Forms.Panel();
+            this.btnGenerateReport = new System.Windows.Forms.Button();
+            this.button2 = new System.Windows.Forms.Button();
+            this.lblReportSummary = new System.Windows.Forms.Label();
             this.tableLayoutPanel1.SuspendLayout();
             this.pnl_common_buttons.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -158,6 +165,10 @@ namespace myHomeEnergyHub
             this.pnl_database_data.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.chartDatabaseData)).BeginInit();
             this.grpbx_energy_type.SuspendLayout();
+            this.tab_report.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvMissingReadings)).BeginInit();
+            this.tableLayoutPanel2.SuspendLayout();
+            this.panel2.SuspendLayout();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -231,6 +242,7 @@ namespace myHomeEnergyHub
             // tabctrl_data
             // 
             this.tabctrl_data.Controls.Add(this.tab_dashboard);
+            this.tabctrl_data.Controls.Add(this.tab_report);
             this.tabctrl_data.Controls.Add(this.tab_electric_data);
             this.tabctrl_data.Controls.Add(this.tab_gas_data);
             this.tabctrl_data.Controls.Add(this.tab_solar_data);
@@ -511,10 +523,12 @@ namespace myHomeEnergyHub
             // rdoBoth
             // 
             this.rdoBoth.AutoSize = true;
+            this.rdoBoth.Checked = true;
             this.rdoBoth.Location = new System.Drawing.Point(20, 99);
             this.rdoBoth.Name = "rdoBoth";
             this.rdoBoth.Size = new System.Drawing.Size(68, 24);
             this.rdoBoth.TabIndex = 4;
+            this.rdoBoth.TabStop = true;
             this.rdoBoth.Text = "Both";
             this.rdoBoth.UseVisualStyleBackColor = true;
             // 
@@ -541,12 +555,10 @@ namespace myHomeEnergyHub
             // rdoImport
             // 
             this.rdoImport.AutoSize = true;
-            this.rdoImport.Checked = true;
             this.rdoImport.Location = new System.Drawing.Point(20, 38);
             this.rdoImport.Name = "rdoImport";
             this.rdoImport.Size = new System.Drawing.Size(80, 24);
             this.rdoImport.TabIndex = 1;
-            this.rdoImport.TabStop = true;
             this.rdoImport.Text = "Import";
             this.rdoImport.UseVisualStyleBackColor = true;
             // 
@@ -1111,6 +1123,82 @@ namespace myHomeEnergyHub
             this.btnDownloadMissing.UseVisualStyleBackColor = true;
             this.btnDownloadMissing.Click += new System.EventHandler(this.btnDownloadMissing_Click);
             // 
+            // tab_report
+            // 
+            this.tab_report.Controls.Add(this.tableLayoutPanel2);
+            this.tab_report.Location = new System.Drawing.Point(4, 29);
+            this.tab_report.Name = "tab_report";
+            this.tab_report.Size = new System.Drawing.Size(1407, 506);
+            this.tab_report.TabIndex = 4;
+            this.tab_report.Text = "Integrity Report";
+            this.tab_report.UseVisualStyleBackColor = true;
+            // 
+            // dgvMissingReadings
+            // 
+            this.dgvMissingReadings.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvMissingReadings.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvMissingReadings.Location = new System.Drawing.Point(3, 3);
+            this.dgvMissingReadings.Name = "dgvMissingReadings";
+            this.dgvMissingReadings.RowHeadersWidth = 62;
+            this.dgvMissingReadings.RowTemplate.Height = 28;
+            this.dgvMissingReadings.Size = new System.Drawing.Size(1401, 426);
+            this.dgvMissingReadings.TabIndex = 0;
+            // 
+            // tableLayoutPanel2
+            // 
+            this.tableLayoutPanel2.ColumnCount = 1;
+            this.tableLayoutPanel2.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel2.Controls.Add(this.dgvMissingReadings, 0, 0);
+            this.tableLayoutPanel2.Controls.Add(this.panel2, 0, 1);
+            this.tableLayoutPanel2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel2.Location = new System.Drawing.Point(0, 0);
+            this.tableLayoutPanel2.Name = "tableLayoutPanel2";
+            this.tableLayoutPanel2.RowCount = 2;
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 85.3755F));
+            this.tableLayoutPanel2.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 14.62451F));
+            this.tableLayoutPanel2.Size = new System.Drawing.Size(1407, 506);
+            this.tableLayoutPanel2.TabIndex = 1;
+            // 
+            // panel2
+            // 
+            this.panel2.Controls.Add(this.lblReportSummary);
+            this.panel2.Controls.Add(this.button2);
+            this.panel2.Controls.Add(this.btnGenerateReport);
+            this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel2.Location = new System.Drawing.Point(3, 435);
+            this.panel2.Name = "panel2";
+            this.panel2.Size = new System.Drawing.Size(1401, 68);
+            this.panel2.TabIndex = 1;
+            // 
+            // btnGenerateReport
+            // 
+            this.btnGenerateReport.Location = new System.Drawing.Point(3, 7);
+            this.btnGenerateReport.Name = "btnGenerateReport";
+            this.btnGenerateReport.Size = new System.Drawing.Size(162, 49);
+            this.btnGenerateReport.TabIndex = 0;
+            this.btnGenerateReport.Text = "Generate Report";
+            this.btnGenerateReport.UseVisualStyleBackColor = true;
+            this.btnGenerateReport.Click += new System.EventHandler(this.btnGenerateReport_Click);
+            // 
+            // button2
+            // 
+            this.button2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.button2.Location = new System.Drawing.Point(1201, 7);
+            this.button2.Name = "button2";
+            this.button2.Size = new System.Drawing.Size(197, 49);
+            this.button2.TabIndex = 1;
+            this.button2.Text = "button2";
+            this.button2.UseVisualStyleBackColor = true;
+            // 
+            // lblReportSummary
+            // 
+            this.lblReportSummary.AutoSize = true;
+            this.lblReportSummary.Location = new System.Drawing.Point(171, 7);
+            this.lblReportSummary.Name = "lblReportSummary";
+            this.lblReportSummary.Size = new System.Drawing.Size(60, 20);
+            this.lblReportSummary.TabIndex = 2;
+            this.lblReportSummary.Text = "label12";
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -1160,6 +1248,11 @@ namespace myHomeEnergyHub
             ((System.ComponentModel.ISupportInitialize)(this.chartDatabaseData)).EndInit();
             this.grpbx_energy_type.ResumeLayout(false);
             this.grpbx_energy_type.PerformLayout();
+            this.tab_report.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvMissingReadings)).EndInit();
+            this.tableLayoutPanel2.ResumeLayout(false);
+            this.panel2.ResumeLayout(false);
+            this.panel2.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -1249,6 +1342,13 @@ namespace myHomeEnergyHub
         private System.Windows.Forms.RadioButton rdoElectricity;
         private System.Windows.Forms.RichTextBox rchtxtbx_output;
         private System.Windows.Forms.Button btnDownloadMissing;
+        private System.Windows.Forms.TabPage tab_report;
+        private System.Windows.Forms.DataGridView dgvMissingReadings;
+        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel2;
+        private System.Windows.Forms.Panel panel2;
+        private System.Windows.Forms.Button button2;
+        private System.Windows.Forms.Button btnGenerateReport;
+        private System.Windows.Forms.Label lblReportSummary;
     }
 }
 

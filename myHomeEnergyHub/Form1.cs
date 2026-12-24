@@ -1293,5 +1293,152 @@ namespace myHomeEnergyHub
                 serial);
         }
 
+        private void btnGenerateReport_Click(
+            object sender, EventArgs e)
+        {
+            try
+            {
+                DateTime from = BuildDateTime(
+                    dtPicker_date_from,
+                    cmbobx_hour_from,
+                    cmbobx_minute_from);
+
+                DateTime to = BuildDateTime(
+                    dtPicker_date_to,
+                    cmbobx_hour_to,
+                    cmbobx_minute_to);
+
+                DateTime fromUtc = ConvertUkTimeToUtc(from);
+                DateTime toUtc = ConvertUkTimeToUtc(to);
+
+                if (toUtc <= fromUtc)
+                {
+                    MessageBox.Show(
+                        "Please select a valid date range.");
+                    return;
+                }
+
+                // Only report completed half-hour intervals.
+                TimeSpan halfHour = TimeSpan.FromMinutes(30);
+
+                long completedTicks =
+                    DateTime.UtcNow.Ticks / halfHour.Ticks
+                    * halfHour.Ticks;
+
+                DateTime completedUntil =
+                    new DateTime(completedTicks, DateTimeKind.Utc);
+
+                if (toUtc > completedUntil)
+                    toUtc = completedUntil;
+
+                if (toUtc <= fromUtc)
+                {
+                    MessageBox.Show(
+                        "No completed intervals exist in this range.");
+                    return;
+                }
+
+                if (fromUtc.Ticks % halfHour.Ticks != 0 ||
+                    toUtc.Ticks % halfHour.Ticks != 0)
+                {
+                    MessageBox.Show(
+                        "Please select half-hour boundaries.");
+                    return;
+                }
+
+                var report = CompletenessReport.Generate(
+                    fromUtc, toUtc);
+
+                dgvMissingReadings.DataSource = null;
+                dgvMissingReadings.DataSource = report;
+
+                FormatCompletenessGrid();
+
+                int completeDays =
+                    report.Count(r => r.Status == "Complete");
+
+                int incompleteDays =
+                    report.Count(r => r.Status == "Incomplete");
+
+                int noDataDays =
+                    report.Count(r => r.Status == "No Data");
+
+                int missingImport =
+                    report.Sum(r => r.ImportMissing);
+
+                int missingExport =
+                    report.Sum(r => r.ExportMissing);
+
+                int missingGas =
+                    report.Sum(r => r.GasMissing);
+
+                lblReportSummary.Text =
+                    $"Days checked: {report.Count}    " +
+                    $"Complete: {completeDays}    " +
+                    $"Incomplete: {incompleteDays}    " +
+                    $"No Data: {noDataDays}\n" +
+                    $"Missing readings - " +
+                    $"Import: {missingImport}    " +
+                    $"Export: {missingExport}    " +
+                    $"Gas: {missingGas}";
+
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to generate completeness report:\n\n" +
+                    ex.ToString());
+            }
+        }
+
+        private void FormatCompletenessGrid()
+        {
+            dgvMissingReadings.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
+
+            dgvMissingReadings.ReadOnly = true;
+
+            dgvMissingReadings.AllowUserToAddRows = false;
+
+            dgvMissingReadings.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
+            if (dgvMissingReadings.Columns["Date"] != null)
+            {
+                dgvMissingReadings.Columns["Date"]
+                    .DefaultCellStyle.Format = "dd/MM/yyyy";
+            }
+
+            foreach (DataGridViewRow row in dgvMissingReadings.Rows)
+            {
+                if (row.IsNewRow)
+                    continue;
+
+                var item = row.DataBoundItem as CompletenessReportRow;
+
+                if (item == null)
+                    continue;
+
+                switch (item.Status)
+                {
+                    case "Complete":
+                        row.DefaultCellStyle.BackColor =
+                            Color.LightGreen;
+                        break;
+
+                    case "Incomplete":
+                        row.DefaultCellStyle.BackColor =
+                            Color.LightYellow;
+                        break;
+
+                    case "No Data":
+                        row.DefaultCellStyle.BackColor =
+                            Color.LightCoral;
+                        break;
+                }
+            }
+            // to avoid the selection colour hiding the row colour,
+            //dgvMissingReadings.ClearSelection();
+        }
     }
 }

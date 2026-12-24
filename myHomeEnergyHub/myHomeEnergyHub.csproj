@@ -48,6 +48,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="CombinedConsumption.cs" />
+    <Compile Include="Data\CompletenessReport.cs" />
+    <Compile Include="Data\CompletenessReportRow.cs" />
     <Compile Include="Data\Database.cs" />
     <Compile Include="Data\DatabaseHistory.cs" />
     <Compile Include="Data\MissingPeriod.cs" />
