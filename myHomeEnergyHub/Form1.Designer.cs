@@ -130,7 +130,7 @@ namespace myHomeEnergyHub
             this.tableLayoutPanel2 = new System.Windows.Forms.TableLayoutPanel();
             this.panel2 = new System.Windows.Forms.Panel();
             this.btnGenerateReport = new System.Windows.Forms.Button();
-            this.button2 = new System.Windows.Forms.Button();
+            this.btnRecoverSelectedDay = new System.Windows.Forms.Button();
             this.lblReportSummary = new System.Windows.Forms.Label();
             this.tableLayoutPanel1.SuspendLayout();
             this.pnl_common_buttons.SuspendLayout();
@@ -1162,7 +1162,7 @@ namespace myHomeEnergyHub
             // panel2
             // 
             this.panel2.Controls.Add(this.lblReportSummary);
-            this.panel2.Controls.Add(this.button2);
+            this.panel2.Controls.Add(this.btnRecoverSelectedDay);
             this.panel2.Controls.Add(this.btnGenerateReport);
             this.panel2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel2.Location = new System.Drawing.Point(3, 435);
@@ -1180,15 +1180,16 @@ namespace myHomeEnergyHub
             this.btnGenerateReport.UseVisualStyleBackColor = true;
             this.btnGenerateReport.Click += new System.EventHandler(this.btnGenerateReport_Click);
             // 
-            // button2
+            // btnRecoverSelectedDay
             // 
-            this.button2.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.button2.Location = new System.Drawing.Point(1201, 7);
-            this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(197, 49);
-            this.button2.TabIndex = 1;
-            this.button2.Text = "button2";
-            this.button2.UseVisualStyleBackColor = true;
+            this.btnRecoverSelectedDay.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnRecoverSelectedDay.Location = new System.Drawing.Point(1201, 7);
+            this.btnRecoverSelectedDay.Name = "btnRecoverSelectedDay";
+            this.btnRecoverSelectedDay.Size = new System.Drawing.Size(197, 49);
+            this.btnRecoverSelectedDay.TabIndex = 1;
+            this.btnRecoverSelectedDay.Text = "Recover Selected Day";
+            this.btnRecoverSelectedDay.UseVisualStyleBackColor = true;
+            this.btnRecoverSelectedDay.Click += new System.EventHandler(this.btnRecoverSelectedDay_Click);
             // 
             // lblReportSummary
             // 
@@ -1346,7 +1347,7 @@ namespace myHomeEnergyHub
         private System.Windows.Forms.DataGridView dgvMissingReadings;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel2;
         private System.Windows.Forms.Panel panel2;
-        private System.Windows.Forms.Button button2;
+        private System.Windows.Forms.Button btnRecoverSelectedDay;
         private System.Windows.Forms.Button btnGenerateReport;
         private System.Windows.Forms.Label lblReportSummary;
     }

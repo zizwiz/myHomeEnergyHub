@@ -14,78 +14,106 @@ namespace myHomeEnergyHub.Data
             Gas
         }
 
-        public static List<MissingPeriod> FindMissing(
-            ReadingType type,
+        public static ReadingSnapshot LoadSnapshot(
             DateTime fromUtc,
             DateTime toUtc)
         {
             if (fromUtc.Kind != DateTimeKind.Utc ||
-                toUtc.Kind != DateTimeKind.Utc)
+                toUtc.Kind != DateTimeKind.Utc ||
+                toUtc <= fromUtc)
             {
                 throw new ArgumentException(
-                    "Dates must be supplied in UTC.");
+                    "Invalid UTC date range.");
             }
 
-            if (toUtc <= fromUtc)
-                throw new ArgumentException("Invalid date range.");
-
-            var existing = new HashSet<DateTime>();
-
-            string sql;
-
-            switch (type)
-            {
-                case ReadingType.ElectricityImport:
-                    sql = @"SELECT interval_start
-                            FROM ElectricityConsumption
-                            WHERE import IS NOT NULL";
-                    break;
-
-                case ReadingType.ElectricityExport:
-                    sql = @"SELECT interval_start
-                            FROM ElectricityConsumption
-                            WHERE export IS NOT NULL";
-                    break;
-
-                case ReadingType.Gas:
-                    sql = @"SELECT interval_start
-                            FROM GasConsumption
-                            WHERE consumption IS NOT NULL";
-                    break;
-
-                default:
-                    throw new ArgumentException(
-                        "Unsupported reading type.");
-            }
+            var snapshot = new ReadingSnapshot();
 
             using (var conn = new SQLiteConnection(
                 "Data Source=" + Database.DbPath))
             {
                 conn.Open();
 
-                using (var cmd = new SQLiteCommand(sql, conn))
+                // Electricity import and export
+                using (var cmd = new SQLiteCommand(
+                    @"SELECT interval_start, import, export
+                      FROM ElectricityConsumption", conn))
                 using (var reader = cmd.ExecuteReader())
                 {
                     while (reader.Read())
                     {
-                        string text =
-                            reader["interval_start"].ToString();
+                        DateTime utc = ParseUtc(
+                            reader["interval_start"].ToString());
 
-                        DateTimeOffset timestamp;
+                        if (utc < fromUtc || utc >= toUtc)
+                            continue;
 
-                        if (!DateTimeOffset.TryParse(
-                            text,
-                            CultureInfo.InvariantCulture,
-                            DateTimeStyles.None,
-                            out timestamp))
-                        {
-                            throw new FormatException(
-                                "Invalid stored timestamp: " + text);
-                        }
+                        if (reader["import"] != DBNull.Value)
+                            snapshot.Import.Add(utc);
 
-                        existing.Add(timestamp.UtcDateTime);
+                        if (reader["export"] != DBNull.Value)
+                            snapshot.Export.Add(utc);
                     }
                 }
+
+                // Gas
+                using (var cmd = new SQLiteCommand(
+                    @"SELECT interval_start, consumption
+                      FROM GasConsumption", conn))
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        DateTime utc = ParseUtc(
+                            reader["interval_start"].ToString());
+
+                        if (utc < fromUtc || utc >= toUtc)
+                            continue;
+
+                        if (reader["consumption"] != DBNull.Value)
+                            snapshot.Gas.Add(utc);
+                    }
+                }
+            }
+
+            return snapshot;
+        }
+
+        private static DateTime ParseUtc(string text)
+        {
+            DateTimeOffset timestamp =
+                DateTimeOffset.Parse(
+                    text,
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None);
+
+            return timestamp.UtcDateTime;
+        }
+
+        public static List<MissingPeriod> FindMissing(
+            ReadingSnapshot snapshot,
+            ReadingType type,
+            DateTime fromUtc,
+            DateTime toUtc)
+        {
+            HashSet<DateTime> existing;
+
+            switch (type)
+            {
+                case ReadingType.ElectricityImport:
+                    existing = snapshot.Import;
+                    break;
+
+                case ReadingType.ElectricityExport:
+                    existing = snapshot.Export;
+                    break;
+
+                case ReadingType.Gas:
+                    existing = snapshot.Gas;
+                    break;
+
+                default:
+                    throw new ArgumentException(
+                        "Unknown reading type.");
             }
 
             var missing = new List<MissingPeriod>();
@@ -118,6 +146,7 @@ namespace myHomeEnergyHub.Data
                     missing.Add(current);
                     current = null;
                 }
+
             }
 
             if (current != null)

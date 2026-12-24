@@ -12,6 +12,9 @@ namespace myHomeEnergyHub.Data
         {
             var report = new List<CompletenessReportRow>();
 
+            var snapshot =
+                MissingReadingFinder.LoadSnapshot(fromUtc, toUtc);
+
             if (fromUtc.Kind != DateTimeKind.Utc ||
                 toUtc.Kind != DateTimeKind.Utc)
             {
@@ -64,23 +67,27 @@ namespace myHomeEnergyHub.Data
 
                     int importMissing =
                         MissingReadingFinder.FindMissing(
-                            MissingReadingFinder.ReadingType
-                                .ElectricityImport,
-                            rangeStart, rangeEnd)
-                        .Sum(p => p.MissingCount);
+                                snapshot,
+                                MissingReadingFinder.ReadingType.ElectricityImport,
+                                rangeStart,
+                                rangeEnd)
+                            .Sum(p => p.MissingCount);
 
                     int exportMissing =
                         MissingReadingFinder.FindMissing(
-                            MissingReadingFinder.ReadingType
-                                .ElectricityExport,
-                            rangeStart, rangeEnd)
-                        .Sum(p => p.MissingCount);
+                                snapshot,
+                                MissingReadingFinder.ReadingType.ElectricityExport,
+                                rangeStart,
+                                rangeEnd)
+                            .Sum(p => p.MissingCount);
 
                     int gasMissing =
                         MissingReadingFinder.FindMissing(
-                            MissingReadingFinder.ReadingType.Gas,
-                            rangeStart, rangeEnd)
-                        .Sum(p => p.MissingCount);
+                                snapshot,
+                                MissingReadingFinder.ReadingType.Gas,
+                                rangeStart,
+                                rangeEnd)
+                            .Sum(p => p.MissingCount);
 
                     string status;
 

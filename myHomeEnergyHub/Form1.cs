@@ -1104,8 +1104,7 @@ namespace myHomeEnergyHub
                 unspecified, uk);
         }
 
-        private async void btnDownloadMissing_Click(
-    object sender, EventArgs e)
+        private async void btnDownloadMissing_Click(object sender, EventArgs e)
         {
             btnDownloadMissing.Enabled = false;
 
@@ -1161,18 +1160,32 @@ namespace myHomeEnergyHub
                     return;
                 }
 
+                // Load the database once before recovery.
+                var snapshotBefore =
+                    MissingReadingFinder.LoadSnapshot(fromUtc, toUtc);
+
+                // Find missing electricity import readings.
                 var importBefore = MissingReadingFinder.FindMissing(
+                    snapshotBefore,
                     MissingReadingFinder.ReadingType.ElectricityImport,
-                    fromUtc, toUtc);
+                    fromUtc,
+                    toUtc);
 
+                // Find missing electricity export readings.
                 var exportBefore = MissingReadingFinder.FindMissing(
+                    snapshotBefore,
                     MissingReadingFinder.ReadingType.ElectricityExport,
-                    fromUtc, toUtc);
+                    fromUtc,
+                    toUtc);
 
+                // Find missing gas readings.
                 var gasBefore = MissingReadingFinder.FindMissing(
+                    snapshotBefore,
                     MissingReadingFinder.ReadingType.Gas,
-                    fromUtc, toUtc);
+                    fromUtc,
+                    toUtc);
 
+                // Calculate missing totals.
                 int countImport = importBefore.Sum(p => p.MissingCount);
                 int countExport = exportBefore.Sum(p => p.MissingCount);
                 int countGas = gasBefore.Sum(p => p.MissingCount);
@@ -1200,59 +1213,76 @@ namespace myHomeEnergyHub
                     savedImport = await RecoverMissingAsync(
                         client,
                         MissingReadingFinder.ReadingType.ElectricityImport,
-                        fromUtc,
-                        toUtc,
+                        importBefore,
                         txtbx_electric_import_mpan.Text.Trim(),
                         txtbx_electric_serial_num.Text.Trim());
 
                     savedExport = await RecoverMissingAsync(
                         client,
                         MissingReadingFinder.ReadingType.ElectricityExport,
-                        fromUtc,
-                        toUtc,
+                        exportBefore,
                         txtbx_electric_export_mpan.Text.Trim(),
                         txtbx_electric_serial_num.Text.Trim());
 
                     savedGas = await RecoverMissingAsync(
                         client,
                         MissingReadingFinder.ReadingType.Gas,
-                        fromUtc,
-                        toUtc,
+                        gasBefore,
                         txtbx_gas_mprn.Text.Trim(),
                         txtbx_gas_serial_num.Text.Trim());
                 }
 
-                // Recheck the database after downloading.
+                // Reload the database after recovery.
+                var snapshotAfter =
+                    MissingReadingFinder.LoadSnapshot(fromUtc, toUtc);
+
+                // Check remaining electricity import gaps.
                 int remainingImport =
                     MissingReadingFinder.FindMissing(
-                        MissingReadingFinder.ReadingType.ElectricityImport,
-                        fromUtc, toUtc)
+                            snapshotAfter,
+                            MissingReadingFinder.ReadingType.ElectricityImport,
+                            fromUtc,
+                            toUtc)
                         .Sum(p => p.MissingCount);
 
+                // Check remaining electricity export gaps.
                 int remainingExport =
                     MissingReadingFinder.FindMissing(
-                        MissingReadingFinder.ReadingType.ElectricityExport,
-                        fromUtc, toUtc)
+                            snapshotAfter,
+                            MissingReadingFinder.ReadingType.ElectricityExport,
+                            fromUtc,
+                            toUtc)
                         .Sum(p => p.MissingCount);
 
+                // Check remaining gas gaps.
                 int remainingGas =
                     MissingReadingFinder.FindMissing(
-                        MissingReadingFinder.ReadingType.Gas,
-                        fromUtc, toUtc)
+                            snapshotAfter,
+                            MissingReadingFinder.ReadingType.Gas,
+                            fromUtc,
+                            toUtc)
                         .Sum(p => p.MissingCount);
 
+                int recoveredImport = countImport - remainingImport;
+                int recoveredExport = countExport - remainingExport;
+                int recoveredGas = countGas - remainingGas;
+
                 MessageBox.Show(
-                    "Missing reading recovery completed.\n\n" +
+                    "Missing Reading Recovery Results\n\n" +
+
                     "Electricity Import\n" +
-                    "Recovered: " + savedImport + "\n" +
-                    "Still missing: " + remainingImport + "\n\n" +
+                    $"Recovered: {recoveredImport}\n" +
+                    $"Still Missing: {remainingImport}\n\n" +
+
                     "Electricity Export\n" +
-                    "Recovered: " + savedExport + "\n" +
-                    "Still missing: " + remainingExport + "\n\n" +
+                    $"Recovered: {recoveredExport}\n" +
+                    $"Still Missing: {remainingExport}\n\n" +
+
                     "Gas\n" +
-                    "Recovered: " + savedGas + "\n" +
-                    "Still missing: " + remainingGas,
-                    "Recovery Results",
+                    $"Recovered: {recoveredGas}\n" +
+                    $"Still Missing: {remainingGas}",
+
+                    "Recovery Complete",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
             }
@@ -1274,15 +1304,11 @@ namespace myHomeEnergyHub
         private async Task<int> RecoverMissingAsync(
             OctopusClient client,
             MissingReadingFinder.ReadingType type,
-            DateTime fromUtc,
-            DateTime toUtc,
+            List<MissingPeriod> missing,
             string meterPoint,
             string serial)
         {
-            var missing = MissingReadingFinder.FindMissing(
-                type, fromUtc, toUtc);
-
-            if (missing.Count == 0)
+            if (missing == null || missing.Count == 0)
                 return 0;
 
             return await MissingReadingDownloader.DownloadAsync(
@@ -1393,6 +1419,11 @@ namespace myHomeEnergyHub
 
         private void FormatCompletenessGrid()
         {
+            dgvMissingReadings.MultiSelect = false;
+
+            dgvMissingReadings.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
             dgvMissingReadings.AutoSizeColumnsMode =
                 DataGridViewAutoSizeColumnsMode.Fill;
 
@@ -1437,8 +1468,189 @@ namespace myHomeEnergyHub
                         break;
                 }
             }
-            // to avoid the selection colour hiding the row colour,
-            //dgvMissingReadings.ClearSelection();
+            
+            dgvMissingReadings.ClearSelection();
+        }
+
+        private void GetUkDayUtcRange(DateTime date, out DateTime fromUtc, out DateTime toUtc)
+        {
+            TimeZoneInfo uk =
+                TimeZoneInfo.FindSystemTimeZoneById(
+                    "GMT Standard Time");
+
+            DateTime start = DateTime.SpecifyKind(
+                date.Date, DateTimeKind.Unspecified);
+
+            DateTime end = DateTime.SpecifyKind(
+                date.Date.AddDays(1), DateTimeKind.Unspecified);
+
+            fromUtc = TimeZoneInfo.ConvertTimeToUtc(start, uk);
+            toUtc = TimeZoneInfo.ConvertTimeToUtc(end, uk);
+        }
+
+        private async void btnRecoverSelectedDay_Click(
+    object sender, EventArgs e)
+        {
+            btnRecoverSelectedDay.Enabled = false;
+
+            try
+            {
+                if (dgvMissingReadings.CurrentRow == null)
+                {
+                    MessageBox.Show(
+                        "Please select a day from the report.");
+                    return;
+                }
+
+                var selected =
+                    dgvMissingReadings.CurrentRow.DataBoundItem
+                        as CompletenessReportRow;
+
+                if (selected == null)
+                {
+                    MessageBox.Show(
+                        "Please select a valid report row.");
+                    return;
+                }
+
+                if (selected.TotalMissing == 0)
+                {
+                    MessageBox.Show(
+                        "This day has no missing readings.");
+                    return;
+                }
+
+                DateTime fromUtc;
+                DateTime toUtc;
+
+                GetUkDayUtcRange(
+                    selected.Date,
+                    out fromUtc,
+                    out toUtc);
+
+                // Do not request future readings.
+                TimeSpan halfHour = TimeSpan.FromMinutes(30);
+
+                long completedTicks =
+                    DateTime.UtcNow.Ticks / halfHour.Ticks
+                    * halfHour.Ticks;
+
+                DateTime completedUntil =
+                    new DateTime(
+                        completedTicks, DateTimeKind.Utc);
+
+                if (toUtc > completedUntil)
+                    toUtc = completedUntil;
+
+                if (toUtc <= fromUtc)
+                {
+                    MessageBox.Show(
+                        "No completed readings are available yet.");
+                    return;
+                }
+
+                var snapshot =
+                    MissingReadingFinder.LoadSnapshot(
+                        fromUtc, toUtc);
+
+                var importMissing =
+                    MissingReadingFinder.FindMissing(
+                        snapshot,
+                        MissingReadingFinder.ReadingType.ElectricityImport,
+                        fromUtc, toUtc);
+
+                var exportMissing =
+                    MissingReadingFinder.FindMissing(
+                        snapshot,
+                        MissingReadingFinder.ReadingType.ElectricityExport,
+                        fromUtc, toUtc);
+
+                var gasMissing =
+                    MissingReadingFinder.FindMissing(
+                        snapshot,
+                        MissingReadingFinder.ReadingType.Gas,
+                        fromUtc, toUtc);
+
+                int importCount =
+                    importMissing.Sum(p => p.MissingCount);
+
+                int exportCount =
+                    exportMissing.Sum(p => p.MissingCount);
+
+                int gasCount =
+                    gasMissing.Sum(p => p.MissingCount);
+
+                DialogResult answer = MessageBox.Show(
+                    $"Recover missing readings for " +
+                    $"{selected.Date:dd/MM/yyyy}?\n\n" +
+                    $"Electricity Import: {importCount}\n" +
+                    $"Electricity Export: {exportCount}\n" +
+                    $"Gas: {gasCount}",
+                    "Recover Selected Day",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (answer != DialogResult.Yes)
+                    return;
+
+                int savedImport;
+                int savedExport;
+                int savedGas;
+
+                using (var client =
+                    new OctopusClient(txtbx_api_key.Text.Trim()))
+                {
+                    savedImport =
+                        await MissingReadingDownloader.DownloadAsync(
+                            client,
+                            MissingReadingFinder.ReadingType.ElectricityImport,
+                            importMissing,
+                            txtbx_electric_import_mpan.Text.Trim(),
+                            txtbx_electric_serial_num.Text.Trim());
+
+                    savedExport =
+                        await MissingReadingDownloader.DownloadAsync(
+                            client,
+                            MissingReadingFinder.ReadingType.ElectricityExport,
+                            exportMissing,
+                            txtbx_electric_export_mpan.Text.Trim(),
+                            txtbx_electric_serial_num.Text.Trim());
+
+                    savedGas =
+                        await MissingReadingDownloader.DownloadAsync(
+                            client,
+                            MissingReadingFinder.ReadingType.Gas,
+                            gasMissing,
+                            txtbx_gas_mprn.Text.Trim(),
+                            txtbx_gas_serial_num.Text.Trim());
+                }
+
+                MessageBox.Show(
+                    "Recovery completed.\n\n" +
+                    $"Electricity Import recovered: {savedImport}\n" +
+                    $"Electricity Export recovered: {savedExport}\n" +
+                    $"Gas recovered: {savedGas}",
+                    "Recovery Results",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
+                // Refresh the completeness report.
+                btnGenerateReport_Click(
+                    btnGenerateReport, EventArgs.Empty);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    "Unable to recover selected day:\n\n" +
+                    ex.ToString(),
+                    "Recovery Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+            finally
+            {
+                btnRecoverSelectedDay.Enabled = true;
+            }
         }
     }
 }
