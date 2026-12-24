@@ -139,6 +139,10 @@ namespace myHomeEnergyHub
             this.lblRecoveryTitle = new System.Windows.Forms.Label();
             this.button1 = new System.Windows.Forms.Button();
             this.button2 = new System.Windows.Forms.Button();
+            this.rdoChartDaily = new System.Windows.Forms.RadioButton();
+            this.rdoChartMonthly = new System.Windows.Forms.RadioButton();
+            this.rdoChartYearly = new System.Windows.Forms.RadioButton();
+            this.grpChartPeriod = new System.Windows.Forms.GroupBox();
             this.tableLayoutPanel1.SuspendLayout();
             this.pnl_common_buttons.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -180,6 +184,7 @@ namespace myHomeEnergyHub
             this.tableLayoutPanel3.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvRecoverySummary)).BeginInit();
             this.panel3.SuspendLayout();
+            this.grpChartPeriod.SuspendLayout();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -986,6 +991,7 @@ namespace myHomeEnergyHub
             // 
             // pnl_database_data
             // 
+            this.pnl_database_data.Controls.Add(this.grpChartPeriod);
             this.pnl_database_data.Controls.Add(this.chartDatabaseData);
             this.pnl_database_data.Controls.Add(this.clbDays);
             this.pnl_database_data.Controls.Add(this.clbMonths);
@@ -1050,7 +1056,7 @@ namespace myHomeEnergyHub
             // 
             // btnDrawChart
             // 
-            this.btnDrawChart.Location = new System.Drawing.Point(22, 231);
+            this.btnDrawChart.Location = new System.Drawing.Point(22, 473);
             this.btnDrawChart.Name = "btnDrawChart";
             this.btnDrawChart.Size = new System.Drawing.Size(189, 45);
             this.btnDrawChart.TabIndex = 5;
@@ -1060,7 +1066,7 @@ namespace myHomeEnergyHub
             // 
             // btnLoadDatabase
             // 
-            this.btnLoadDatabase.Location = new System.Drawing.Point(22, 180);
+            this.btnLoadDatabase.Location = new System.Drawing.Point(22, 422);
             this.btnLoadDatabase.Name = "btnLoadDatabase";
             this.btnLoadDatabase.Size = new System.Drawing.Size(189, 45);
             this.btnLoadDatabase.TabIndex = 4;
@@ -1289,6 +1295,50 @@ namespace myHomeEnergyHub
             this.button2.Text = "Generate Report";
             this.button2.UseVisualStyleBackColor = true;
             // 
+            // rdoChartDaily
+            // 
+            this.rdoChartDaily.AutoSize = true;
+            this.rdoChartDaily.Checked = true;
+            this.rdoChartDaily.Location = new System.Drawing.Point(43, 36);
+            this.rdoChartDaily.Name = "rdoChartDaily";
+            this.rdoChartDaily.Size = new System.Drawing.Size(68, 24);
+            this.rdoChartDaily.TabIndex = 14;
+            this.rdoChartDaily.TabStop = true;
+            this.rdoChartDaily.Text = "Daily";
+            this.rdoChartDaily.UseVisualStyleBackColor = true;
+            // 
+            // rdoChartMonthly
+            // 
+            this.rdoChartMonthly.AutoSize = true;
+            this.rdoChartMonthly.Location = new System.Drawing.Point(42, 66);
+            this.rdoChartMonthly.Name = "rdoChartMonthly";
+            this.rdoChartMonthly.Size = new System.Drawing.Size(89, 24);
+            this.rdoChartMonthly.TabIndex = 15;
+            this.rdoChartMonthly.Text = "Monthly";
+            this.rdoChartMonthly.UseVisualStyleBackColor = true;
+            // 
+            // rdoChartYearly
+            // 
+            this.rdoChartYearly.AutoSize = true;
+            this.rdoChartYearly.Location = new System.Drawing.Point(43, 96);
+            this.rdoChartYearly.Name = "rdoChartYearly";
+            this.rdoChartYearly.Size = new System.Drawing.Size(78, 24);
+            this.rdoChartYearly.TabIndex = 16;
+            this.rdoChartYearly.Text = "Yearly";
+            this.rdoChartYearly.UseVisualStyleBackColor = true;
+            // 
+            // grpChartPeriod
+            // 
+            this.grpChartPeriod.Controls.Add(this.rdoChartYearly);
+            this.grpChartPeriod.Controls.Add(this.rdoChartMonthly);
+            this.grpChartPeriod.Controls.Add(this.rdoChartDaily);
+            this.grpChartPeriod.Location = new System.Drawing.Point(22, 175);
+            this.grpChartPeriod.Name = "grpChartPeriod";
+            this.grpChartPeriod.Size = new System.Drawing.Size(188, 141);
+            this.grpChartPeriod.TabIndex = 17;
+            this.grpChartPeriod.TabStop = false;
+            this.grpChartPeriod.Text = "Chart Period";
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -1348,6 +1398,8 @@ namespace myHomeEnergyHub
             ((System.ComponentModel.ISupportInitialize)(this.dgvRecoverySummary)).EndInit();
             this.panel3.ResumeLayout(false);
             this.panel3.PerformLayout();
+            this.grpChartPeriod.ResumeLayout(false);
+            this.grpChartPeriod.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -1451,6 +1503,10 @@ namespace myHomeEnergyHub
         private System.Windows.Forms.Label lblRecoveryTitle;
         private System.Windows.Forms.Button button1;
         private System.Windows.Forms.Button button2;
+        private System.Windows.Forms.GroupBox grpChartPeriod;
+        private System.Windows.Forms.RadioButton rdoChartYearly;
+        private System.Windows.Forms.RadioButton rdoChartMonthly;
+        private System.Windows.Forms.RadioButton rdoChartDaily;
     }
 }
 

@@ -600,41 +600,50 @@ namespace myHomeEnergyHub
         {
             try
             {
+                string source = GetSelectedEnergySource();
+
                 if (clbYears.CheckedItems.Count == 0)
                 {
                     MessageBox.Show("Please select a year.");
                     return;
                 }
 
-                string source = GetSelectedEnergySource();
-
                 int year = (int)clbYears.CheckedItems[0];
+
+                string dimension = "day";
+
+                if (rdoChartMonthly.Checked)
+                    dimension = "month";
+
+                if (rdoChartYearly.Checked)
+                    dimension = "year";
 
                 int month = 1;
                 int day = 1;
 
-                string dimension = "year";
-
-                if (clbMonths.CheckedItems.Count > 0)
+                // Monthly and daily charts require a month.
+                if (dimension == "day" || dimension == "month")
                 {
+                    if (clbMonths.CheckedItems.Count == 0)
+                    {
+                        MessageBox.Show("Please select a month.");
+                        return;
+                    }
+
                     month = ((MonthItem)
                         clbMonths.CheckedItems[0]).Number;
-
-                    dimension = "month";
                 }
 
-                if (clbDays.CheckedItems.Count > 0)
+                // Daily charts also require a day.
+                if (dimension == "day")
                 {
-                    if (dimension != "month")
+                    if (clbDays.CheckedItems.Count == 0)
                     {
-                        MessageBox.Show(
-                            "Please select a month first.");
+                        MessageBox.Show("Please select a day.");
                         return;
                     }
 
                     day = (int)clbDays.CheckedItems[0];
-
-                    dimension = "day";
                 }
 
                 DateTime date = new DateTime(year, month, day);
@@ -652,24 +661,34 @@ namespace myHomeEnergyHub
                         source, date, dimension);
                 }
 
-                if (rows.Count == 0)
+                if (rows == null || rows.Count == 0)
                 {
                     ChartUtils.PrepareChart(
                         chartDatabaseData, dimension);
 
                     MessageBox.Show(
-                        "No stored data is available for " +
-                        "the selected period.");
+                        "No stored " + source +
+                        " data is available for " +
+                        date.ToString("dd/MM/yyyy") +
+                        " (" + dimension + ").",
+                        "No Data",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
 
                     return;
                 }
 
-                DrawDatabaseChart(rows, source, dimension, date);
+                DrawDatabaseChart(
+                    rows, source, dimension, date);
             }
             catch (Exception ex)
             {
-                MsgBox.Show("Unable to draw chart:\n\n" + ex.ToString(), "Error", 
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    "Unable to draw chart:\n\n" +
+                    ex.ToString(),
+                    "Chart Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
         }
 
@@ -903,11 +922,13 @@ namespace myHomeEnergyHub
                 area.AxisX.IntervalType = DateTimeIntervalType.Number;
                 area.AxisX.Interval = 1;
 
-                area.AxisX.Minimum = 1;
+               area.AxisX.Minimum = 0.5;
 
                 area.AxisX.Maximum = dimension == "month"
-                    ? DateTime.DaysInMonth(date.Year, date.Month)
-                    : 12;
+                    ? DateTime.DaysInMonth(date.Year, date.Month) + 0.5
+                    : 12.5;
+
+                area.AxisX.IsMarginVisible = false;
             }
 
             if (source == "Electricity")
@@ -984,6 +1005,8 @@ namespace myHomeEnergyHub
             if (rdoGas.Checked) ChartType = "Gas";
 
             ChartUtils.SetChartTitle(chartDatabaseData, dimension, date, ChartType);
+
+            ApplyDatabaseChartLabels(dimension, date);
         }
 
         private void AddDatabaseSeries(
@@ -1044,6 +1067,46 @@ namespace myHomeEnergyHub
             chartDatabaseData.Series.Add(series);
         }
 
+        private void ApplyDatabaseChartLabels(
+            string dimension,
+            DateTime date)
+        {
+            var axis = chartDatabaseData.ChartAreas[0].AxisX;
+
+            axis.CustomLabels.Clear();
+
+            if (dimension == "day")
+                return;
+
+            if (dimension == "month")
+            {
+                int days = DateTime.DaysInMonth(
+                    date.Year, date.Month);
+
+                for (int i = 1; i <= days; i++)
+                {
+                    axis.CustomLabels.Add(
+                        i - 0.5,
+                        i + 0.5,
+                        i.ToString());
+                }
+            }
+            else if (dimension == "year")
+            {
+                for (int i = 1; i <= 12; i++)
+                {
+                    string monthName =
+                        System.Globalization.CultureInfo
+                            .CurrentCulture.DateTimeFormat
+                            .GetAbbreviatedMonthName(i);
+
+                    axis.CustomLabels.Add(
+                        i - 0.5,
+                        i + 0.5,
+                        monthName);
+                }
+            }
+        }
 
         // ----------------------------------------------------------------
         // Check For Missing Readings

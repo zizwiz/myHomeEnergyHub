@@ -292,23 +292,47 @@ namespace myHomeEnergyHub.Data
 
                         if (dimension == "day")
                         {
-                            TimeSpan time = TimeSpan.ParseExact(
-                                period, @"hh\:mm",
-                                CultureInfo.InvariantCulture);
+                            TimeSpan time;
+
+                            if (!TimeSpan.TryParseExact(
+                                    period,
+                                    @"hh\:mm",
+                                    CultureInfo.InvariantCulture,
+                                    out time))
+                            {
+                                throw new FormatException(
+                                    "Invalid solar hourly period: " + period);
+                            }
 
                             pointDate = storedDate.Date.Add(time);
                         }
                         else if (dimension == "month")
                         {
-                            int day = int.Parse(
-                                period.Replace("Day ", ""));
+                            string dayText = period.Replace("Day ", "");
+
+                            int day;
+
+                            if (!int.TryParse(dayText, out day))
+                            {
+                                throw new FormatException(
+                                    "Invalid solar daily period: " + period);
+                            }
+
+                            if (day < 1 ||
+                                day > DateTime.DaysInMonth(
+                                    storedDate.Year, storedDate.Month))
+                            {
+                                throw new FormatException(
+                                    "Solar day is outside the selected month: " +
+                                    period);
+                            }
 
                             pointDate = new DateTime(
                                 storedDate.Year,
                                 storedDate.Month,
                                 day);
                         }
-                        else
+                        else if (dimension == "year")
                         {
                             int month = DateTime.ParseExact(
                                 period,
@@ -316,7 +340,14 @@ namespace myHomeEnergyHub.Data
                                 CultureInfo.CurrentCulture).Month;
 
                             pointDate = new DateTime(
-                                storedDate.Year, month, 1);
+                                storedDate.Year,
+                                month,
+                                1);
+                        }
+                        else
+                        {
+                            throw new ArgumentException(
+                                "Unknown solar dimension: " + dimension);
                         }
 
                         rows.Add(new HistoryPoint
