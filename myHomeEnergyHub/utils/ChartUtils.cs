@@ -36,11 +36,11 @@ public static class ChartUtils
         chart.ChartAreas.Add(area);
     }
 
-    public static void SetChartTitle(Chart chart, string dimension, DateTime date)
+    public static void SetChartTitle(Chart chart, string dimension, DateTime date, string myChartType)
     {
         chart.Titles.Clear();
 
-        string title = "Solar Chart";
+        string title = myChartType;
 
         switch (dimension)
         {

@@ -132,6 +132,13 @@ namespace myHomeEnergyHub
             this.btnGenerateReport = new System.Windows.Forms.Button();
             this.btnRecoverSelectedDay = new System.Windows.Forms.Button();
             this.lblReportSummary = new System.Windows.Forms.Label();
+            this.tab_report_results = new System.Windows.Forms.TabPage();
+            this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
+            this.dgvRecoverySummary = new System.Windows.Forms.DataGridView();
+            this.panel3 = new System.Windows.Forms.Panel();
+            this.lblRecoveryTitle = new System.Windows.Forms.Label();
+            this.button1 = new System.Windows.Forms.Button();
+            this.button2 = new System.Windows.Forms.Button();
             this.tableLayoutPanel1.SuspendLayout();
             this.pnl_common_buttons.SuspendLayout();
             this.panel1.SuspendLayout();
@@ -169,6 +176,10 @@ namespace myHomeEnergyHub
             ((System.ComponentModel.ISupportInitialize)(this.dgvMissingReadings)).BeginInit();
             this.tableLayoutPanel2.SuspendLayout();
             this.panel2.SuspendLayout();
+            this.tab_report_results.SuspendLayout();
+            this.tableLayoutPanel3.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvRecoverySummary)).BeginInit();
+            this.panel3.SuspendLayout();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -243,6 +254,7 @@ namespace myHomeEnergyHub
             // 
             this.tabctrl_data.Controls.Add(this.tab_dashboard);
             this.tabctrl_data.Controls.Add(this.tab_report);
+            this.tabctrl_data.Controls.Add(this.tab_report_results);
             this.tabctrl_data.Controls.Add(this.tab_electric_data);
             this.tabctrl_data.Controls.Add(this.tab_gas_data);
             this.tabctrl_data.Controls.Add(this.tab_solar_data);
@@ -1200,6 +1212,83 @@ namespace myHomeEnergyHub
             this.lblReportSummary.TabIndex = 2;
             this.lblReportSummary.Text = "label12";
             // 
+            // tab_report_results
+            // 
+            this.tab_report_results.Controls.Add(this.tableLayoutPanel3);
+            this.tab_report_results.Location = new System.Drawing.Point(4, 29);
+            this.tab_report_results.Name = "tab_report_results";
+            this.tab_report_results.Size = new System.Drawing.Size(1407, 506);
+            this.tab_report_results.TabIndex = 5;
+            this.tab_report_results.Text = "Itegrity Report Results";
+            this.tab_report_results.UseVisualStyleBackColor = true;
+            // 
+            // tableLayoutPanel3
+            // 
+            this.tableLayoutPanel3.ColumnCount = 1;
+            this.tableLayoutPanel3.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tableLayoutPanel3.Controls.Add(this.dgvRecoverySummary, 0, 0);
+            this.tableLayoutPanel3.Controls.Add(this.panel3, 0, 1);
+            this.tableLayoutPanel3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tableLayoutPanel3.Location = new System.Drawing.Point(0, 0);
+            this.tableLayoutPanel3.Name = "tableLayoutPanel3";
+            this.tableLayoutPanel3.RowCount = 2;
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 85.3755F));
+            this.tableLayoutPanel3.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 14.62451F));
+            this.tableLayoutPanel3.Size = new System.Drawing.Size(1407, 506);
+            this.tableLayoutPanel3.TabIndex = 2;
+            // 
+            // dgvRecoverySummary
+            // 
+            this.dgvRecoverySummary.AllowUserToAddRows = false;
+            this.dgvRecoverySummary.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvRecoverySummary.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvRecoverySummary.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvRecoverySummary.Location = new System.Drawing.Point(3, 3);
+            this.dgvRecoverySummary.Name = "dgvRecoverySummary";
+            this.dgvRecoverySummary.RowHeadersWidth = 62;
+            this.dgvRecoverySummary.RowTemplate.Height = 28;
+            this.dgvRecoverySummary.Size = new System.Drawing.Size(1401, 426);
+            this.dgvRecoverySummary.TabIndex = 0;
+            // 
+            // panel3
+            // 
+            this.panel3.Controls.Add(this.lblRecoveryTitle);
+            this.panel3.Controls.Add(this.button1);
+            this.panel3.Controls.Add(this.button2);
+            this.panel3.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel3.Location = new System.Drawing.Point(3, 435);
+            this.panel3.Name = "panel3";
+            this.panel3.Size = new System.Drawing.Size(1401, 68);
+            this.panel3.TabIndex = 1;
+            // 
+            // lblRecoveryTitle
+            // 
+            this.lblRecoveryTitle.AutoSize = true;
+            this.lblRecoveryTitle.Location = new System.Drawing.Point(591, 21);
+            this.lblRecoveryTitle.Name = "lblRecoveryTitle";
+            this.lblRecoveryTitle.Size = new System.Drawing.Size(133, 20);
+            this.lblRecoveryTitle.TabIndex = 2;
+            this.lblRecoveryTitle.Text = "Recovery Results";
+            // 
+            // button1
+            // 
+            this.button1.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.button1.Location = new System.Drawing.Point(1201, 7);
+            this.button1.Name = "button1";
+            this.button1.Size = new System.Drawing.Size(197, 49);
+            this.button1.TabIndex = 1;
+            this.button1.Text = "Recover Selected Day";
+            this.button1.UseVisualStyleBackColor = true;
+            // 
+            // button2
+            // 
+            this.button2.Location = new System.Drawing.Point(3, 7);
+            this.button2.Name = "button2";
+            this.button2.Size = new System.Drawing.Size(162, 49);
+            this.button2.TabIndex = 0;
+            this.button2.Text = "Generate Report";
+            this.button2.UseVisualStyleBackColor = true;
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -1254,6 +1343,11 @@ namespace myHomeEnergyHub
             this.tableLayoutPanel2.ResumeLayout(false);
             this.panel2.ResumeLayout(false);
             this.panel2.PerformLayout();
+            this.tab_report_results.ResumeLayout(false);
+            this.tableLayoutPanel3.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvRecoverySummary)).EndInit();
+            this.panel3.ResumeLayout(false);
+            this.panel3.PerformLayout();
             this.ResumeLayout(false);
 
         }
@@ -1350,6 +1444,13 @@ namespace myHomeEnergyHub
         private System.Windows.Forms.Button btnRecoverSelectedDay;
         private System.Windows.Forms.Button btnGenerateReport;
         private System.Windows.Forms.Label lblReportSummary;
+        private System.Windows.Forms.TabPage tab_report_results;
+        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel3;
+        private System.Windows.Forms.DataGridView dgvRecoverySummary;
+        private System.Windows.Forms.Panel panel3;
+        private System.Windows.Forms.Label lblRecoveryTitle;
+        private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.Button button2;
     }
 }
 

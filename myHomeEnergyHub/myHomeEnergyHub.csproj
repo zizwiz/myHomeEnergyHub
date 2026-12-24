@@ -58,6 +58,7 @@
     <Compile Include="Data\MissingReadingStorage.cs" />
     <Compile Include="Data\PrivateData.cs" />
     <Compile Include="Data\ReadingSnapshot.cs" />
+    <Compile Include="Data\RecoverySummaryRow.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
     </Compile>

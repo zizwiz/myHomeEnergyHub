@@ -394,9 +394,12 @@ namespace myHomeEnergyHub
                     double.Parse(txtbx_latitude.Text),
                     double.Parse(txtbx_longitude.Text));
 
+            string ChartType = "Solar";
+            if (rdoElectricity.Checked) ChartType = "Electricity";
+            if (rdoGas.Checked) ChartType = "Gas";
 
             ChartUtils.ApplyXAxisLabels(chartSolar, rows, dimension);
-            ChartUtils.SetChartTitle(chartSolar, dimension, date);
+            ChartUtils.SetChartTitle(chartSolar, dimension, date, ChartType);
         }
 
 
@@ -976,8 +979,11 @@ namespace myHomeEnergyHub
                 }
             }
 
-            ChartUtils.SetChartTitle(
-                chartDatabaseData, dimension, date);
+            string ChartType = "Solar";
+            if (rdoElectricity.Checked) ChartType = "Electricity";
+            if (rdoGas.Checked) ChartType = "Gas";
+
+            ChartUtils.SetChartTitle(chartDatabaseData, dimension, date, ChartType);
         }
 
         private void AddDatabaseSeries(
@@ -1488,10 +1494,12 @@ namespace myHomeEnergyHub
             toUtc = TimeZoneInfo.ConvertTimeToUtc(end, uk);
         }
 
-        private async void btnRecoverSelectedDay_Click(
-    object sender, EventArgs e)
+        private async void btnRecoverSelectedDay_Click(object sender, EventArgs e)
         {
             btnRecoverSelectedDay.Enabled = false;
+            dgvRecoverySummary.DataSource = null;
+
+            lblRecoveryTitle.Text = "Recovery Results";
 
             try
             {
@@ -1597,8 +1605,7 @@ namespace myHomeEnergyHub
                 int savedExport;
                 int savedGas;
 
-                using (var client =
-                    new OctopusClient(txtbx_api_key.Text.Trim()))
+                using (var client = new OctopusClient(txtbx_api_key.Text.Trim()))
                 {
                     savedImport =
                         await MissingReadingDownloader.DownloadAsync(
@@ -1625,18 +1632,58 @@ namespace myHomeEnergyHub
                             txtbx_gas_serial_num.Text.Trim());
                 }
 
-                MessageBox.Show(
-                    "Recovery completed.\n\n" +
-                    $"Electricity Import recovered: {savedImport}\n" +
-                    $"Electricity Export recovered: {savedExport}\n" +
-                    $"Gas recovered: {savedGas}",
-                    "Recovery Results",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                //MessageBox.Show(
+                //    "Recovery completed.\n\n" +
+                //    $"Electricity Import recovered: {savedImport}\n" +
+                //    $"Electricity Export recovered: {savedExport}\n" +
+                //    $"Gas recovered: {savedGas}",
+                //    "Recovery Results",
+                //    MessageBoxButtons.OK,
+                //    MessageBoxIcon.Information);
+
+                // Reload the database after recovery.
+                var snapshotAfter =
+                    MissingReadingFinder.LoadSnapshot(
+                        fromUtc, toUtc);
+
+                // Count remaining electricity import gaps.
+                int remainingImport =
+                    MissingReadingFinder.FindMissing(
+                            snapshotAfter,
+                            MissingReadingFinder.ReadingType.ElectricityImport,
+                            fromUtc,
+                            toUtc)
+                        .Sum(p => p.MissingCount);
+
+                // Count remaining electricity export gaps.
+                int remainingExport =
+                    MissingReadingFinder.FindMissing(
+                            snapshotAfter,
+                            MissingReadingFinder.ReadingType.ElectricityExport,
+                            fromUtc,
+                            toUtc)
+                        .Sum(p => p.MissingCount);
+
+                // Count remaining gas gaps.
+                int remainingGas =
+                    MissingReadingFinder.FindMissing(
+                            snapshotAfter,
+                            MissingReadingFinder.ReadingType.Gas,
+                            fromUtc,
+                            toUtc)
+                        .Sum(p => p.MissingCount);
+
+                DisplayRecoverySummary(
+                    selected.Date,
+                    importCount,
+                    exportCount,
+                    gasCount,
+                    remainingImport,
+                    remainingExport,
+                    remainingGas);
 
                 // Refresh the completeness report.
-                btnGenerateReport_Click(
-                    btnGenerateReport, EventArgs.Empty);
+                btnGenerateReport_Click(btnGenerateReport, EventArgs.Empty);
             }
             catch (Exception ex)
             {
@@ -1651,6 +1698,122 @@ namespace myHomeEnergyHub
             {
                 btnRecoverSelectedDay.Enabled = true;
             }
+        }
+
+        private void DisplayRecoverySummary(
+            DateTime date,
+            int importBefore,
+            int exportBefore,
+            int gasBefore,
+            int importRemaining,
+            int exportRemaining,
+            int gasRemaining)
+        {
+            var rows = new List<RecoverySummaryRow>
+            {
+                new RecoverySummaryRow
+                {
+                    EnergyType = "Electricity Import",
+                    MissingBefore = importBefore,
+                    Recovered = importBefore - importRemaining,
+                    StillMissing = importRemaining
+                },
+
+                new RecoverySummaryRow
+                {
+                    EnergyType = "Electricity Export",
+                    MissingBefore = exportBefore,
+                    Recovered = exportBefore - exportRemaining,
+                    StillMissing = exportRemaining
+                },
+
+                new RecoverySummaryRow
+                {
+                    EnergyType = "Gas",
+                    MissingBefore = gasBefore,
+                    Recovered = gasBefore - gasRemaining,
+                    StillMissing = gasRemaining
+                }
+            };
+
+            rows.Add(new RecoverySummaryRow
+            {
+                EnergyType = "TOTAL",
+                MissingBefore = rows.Sum(r => r.MissingBefore),
+                Recovered = rows.Sum(r => r.Recovered),
+                StillMissing = rows.Sum(r => r.StillMissing)
+            });
+
+            dgvRecoverySummary.DataSource = null;
+            dgvRecoverySummary.DataSource = rows;
+
+            lblRecoveryTitle.Text =
+                $"Recovery Results: {date:dd/MM/yyyy}";
+
+            FormatRecoverySummary();
+        }
+
+        private void FormatRecoverySummary()
+        {
+            dgvRecoverySummary.ReadOnly = true;
+
+            dgvRecoverySummary.AllowUserToAddRows = false;
+
+            dgvRecoverySummary.AllowUserToDeleteRows = false;
+
+            dgvRecoverySummary.AllowUserToResizeRows = false;
+
+            dgvRecoverySummary.RowHeadersVisible = false;
+
+            dgvRecoverySummary.MultiSelect = false;
+
+            dgvRecoverySummary.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
+            dgvRecoverySummary.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
+
+            foreach (DataGridViewRow row in dgvRecoverySummary.Rows)
+            {
+                if (row.IsNewRow)
+                    continue;
+
+                var item = row.DataBoundItem as RecoverySummaryRow;
+
+                if (item == null)
+                    continue;
+
+                if (item.EnergyType == "TOTAL")
+                {
+                    row.DefaultCellStyle.BackColor =
+                        Color.LightSteelBlue;
+
+                    row.DefaultCellStyle.Font =
+                        new Font(
+                            dgvRecoverySummary.Font,
+                            FontStyle.Bold);
+
+                    continue;
+                }
+
+                if (item.StillMissing == 0)
+                {
+                    row.DefaultCellStyle.BackColor =
+                        Color.LightGreen;
+                }
+                else if (item.Recovered > 0)
+                {
+                    row.DefaultCellStyle.BackColor =
+                        Color.LightYellow;
+                }
+                else
+                {
+                    row.DefaultCellStyle.BackColor =
+                        Color.LightCoral;
+                }
+            }
+
+            dgvRecoverySummary.ClearSelection();
         }
     }
 }
