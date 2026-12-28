@@ -59,6 +59,7 @@ public static class ChartUtils
         chart.Titles[0].Font = new Font("Segoe UI", 12, FontStyle.Bold);
     }
 
+    //Solar
     public static void AddSeries(Chart chart, string name, Color color, List<decimal> values, DateTime date, string dimension)
     {
         var series = new Series(name)

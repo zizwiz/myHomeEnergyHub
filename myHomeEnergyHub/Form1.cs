@@ -361,10 +361,8 @@ namespace myHomeEnergyHub
             string deviceSn = txtbx_foxess_device_id.Text;
             DateTime date = dtSolarDate.Value;
 
-            string dimension = "day";
-            if (rdobtn_monthly.Checked) dimension = "month";
-            if (rdobtn_annually.Checked) dimension = "year";
-
+            string dimension = GetSelectedEnergySource();
+            
             // Reset overwrite mode BEFORE inserting
             Database.overwriteMode = OverwriteChoice.Ask;
 
@@ -394,12 +392,8 @@ namespace myHomeEnergyHub
                     double.Parse(txtbx_latitude.Text),
                     double.Parse(txtbx_longitude.Text));
 
-            string ChartType = "Solar";
-            if (rdoElectricity.Checked) ChartType = "Electricity";
-            if (rdoGas.Checked) ChartType = "Gas";
-
             ChartUtils.ApplyXAxisLabels(chartSolar, rows, dimension);
-            ChartUtils.SetChartTitle(chartSolar, dimension, date, ChartType);
+            ChartUtils.SetChartTitle(chartSolar, dimension, date, GetSelectedEnergySource());
         }
 
 
@@ -678,8 +672,7 @@ namespace myHomeEnergyHub
                     return;
                 }
 
-                DrawDatabaseChart(
-                    rows, source, dimension, date);
+                DrawDatabaseChart(rows, source, dimension, date);
             }
             catch (Exception ex)
             {
@@ -935,37 +928,37 @@ namespace myHomeEnergyHub
             {
                 AddDatabaseSeries(
                     "Import", Color.Red,
-                    rows, r => r.Import, dimension);
+                    rows, r => r.Import, dimension, SeriesChartType.Column);
 
                 AddDatabaseSeries(
                     "Export", Color.Green,
-                    rows, r => r.Export, dimension);
+                    rows, r => r.Export, dimension, SeriesChartType.Line);
             }
             else if (source == "Gas")
             {
                 AddDatabaseSeries(
                     "Gas", Color.Orange,
-                    rows, r => r.Gas, dimension);
+                    rows, r => r.Gas, dimension, SeriesChartType.Column);
             }
             else if (source == "Solar")
             {
                 AddDatabaseSeries(
-                    "Solar", Color.Gold,
-                    rows, r => r.Solar, dimension);
+                    "Solar", Color.Orange,
+                    rows, r => r.Solar, dimension, SeriesChartType.Column);
 
                 AddDatabaseSeries(
                     "Loads", Color.Blue,
-                    rows, r => r.Loads, dimension);
+                    rows, r => r.Loads, dimension, SeriesChartType.Column);
 
                 AddDatabaseSeries(
                     "Grid Import", Color.Red,
-                    rows, r => r.GridImport, dimension);
+                    rows, r => r.GridImport, dimension, SeriesChartType.Column);
 
                 AddDatabaseSeries(
                     "Feed-in", Color.Green,
-                    rows, r => r.FeedIn, dimension);
+                    rows, r => r.FeedIn, dimension, SeriesChartType.Line);
             }
-
+            
             //if (dimension == "day")
             //{
             //    ChartUtils.AddSunriseSunsetShading(
@@ -1014,11 +1007,14 @@ namespace myHomeEnergyHub
             Color color,
             List<HistoryPoint> rows,
             Func<HistoryPoint, decimal?> valueSelector,
-            string dimension)
+            string dimension,
+            SeriesChartType mySeriesChartType )
         {
-            var series = new Series(name)
+
+
+           var series = new Series(name)
             {
-                ChartType = SeriesChartType.Line,
+                ChartType = mySeriesChartType,
                 Color = color,
                 BorderWidth = 2,
                 XValueType = dimension == "day"

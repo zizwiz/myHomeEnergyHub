@@ -1081,7 +1081,7 @@ namespace myHomeEnergyHub
             this.grpbx_energy_type.Controls.Add(this.rdoElectricity);
             this.grpbx_energy_type.Location = new System.Drawing.Point(22, 12);
             this.grpbx_energy_type.Name = "grpbx_energy_type";
-            this.grpbx_energy_type.Size = new System.Drawing.Size(189, 135);
+            this.grpbx_energy_type.Size = new System.Drawing.Size(189, 140);
             this.grpbx_energy_type.TabIndex = 3;
             this.grpbx_energy_type.TabStop = false;
             this.grpbx_energy_type.Text = "Energy Type";
@@ -1332,7 +1332,7 @@ namespace myHomeEnergyHub
             this.grpChartPeriod.Controls.Add(this.rdoChartYearly);
             this.grpChartPeriod.Controls.Add(this.rdoChartMonthly);
             this.grpChartPeriod.Controls.Add(this.rdoChartDaily);
-            this.grpChartPeriod.Location = new System.Drawing.Point(22, 175);
+            this.grpChartPeriod.Location = new System.Drawing.Point(22, 183);
             this.grpChartPeriod.Name = "grpChartPeriod";
             this.grpChartPeriod.Size = new System.Drawing.Size(188, 141);
             this.grpChartPeriod.TabIndex = 17;
