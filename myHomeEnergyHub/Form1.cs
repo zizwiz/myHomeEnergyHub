@@ -932,7 +932,7 @@ namespace myHomeEnergyHub
 
                 AddDatabaseSeries(
                     "Export", Color.Green,
-                    rows, r => r.Export, dimension, SeriesChartType.Line);
+                    rows, r => r.Export, dimension, SeriesChartType.Column);
             }
             else if (source == "Gas")
             {
@@ -956,7 +956,7 @@ namespace myHomeEnergyHub
 
                 AddDatabaseSeries(
                     "Feed-in", Color.Green,
-                    rows, r => r.FeedIn, dimension, SeriesChartType.Line);
+                    rows, r => r.FeedIn, dimension, SeriesChartType.Column);
             }
             
             //if (dimension == "day")
