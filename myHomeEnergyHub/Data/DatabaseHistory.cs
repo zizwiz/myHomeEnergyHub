@@ -372,5 +372,124 @@ namespace myHomeEnergyHub.Data
 
             return rows.OrderBy(r => r.Date).ToList();
         }
+
+        public static List<int> GetAvailableYears(
+            string source,
+            string dimension)
+        {
+            return GetChartDates(source, dimension)
+                .Select(d => d.Year)
+                .Distinct()
+                .OrderBy(y => y)
+                .ToList();
+        }
+
+        public static List<int> GetAvailableMonths(
+            string source,
+            string dimension,
+            int year)
+        {
+            return GetChartDates(source, dimension)
+                .Where(d => d.Year == year)
+                .Select(d => d.Month)
+                .Distinct()
+                .OrderBy(m => m)
+                .ToList();
+        }
+
+        public static List<int> GetAvailableDays(
+            string source,
+            string dimension,
+            int year,
+            int month)
+        {
+            return GetChartDates(source, dimension)
+                .Where(d => d.Year == year &&
+                            d.Month == month)
+                .Select(d => d.Day)
+                .Distinct()
+                .OrderBy(d => d)
+                .ToList();
+        }
+
+        private static List<DateTime> GetChartDates(
+            string source,
+            string dimension)
+        {
+            var dates = new List<DateTime>();
+
+            if (dimension != "day" &&
+                dimension != "month" &&
+                dimension != "year")
+            {
+                throw new ArgumentException(
+                    "Invalid chart dimension.");
+            }
+
+            string sql;
+
+            if (source == "Solar")
+            {
+                sql = @"
+            SELECT DISTINCT date
+            FROM SolarData
+            WHERE dimension = @dimension";
+            }
+            else if (source == "Electricity")
+            {
+                sql = @"
+            SELECT interval_start
+            FROM ElectricityConsumption";
+            }
+            else if (source == "Gas")
+            {
+                sql = @"
+            SELECT interval_start
+            FROM GasConsumption";
+            }
+            else
+            {
+                throw new ArgumentException(
+                    "Unknown energy source.");
+            }
+
+            using (var conn = OpenConnection())
+            using (var cmd = new SQLiteCommand(sql, conn))
+            {
+                if (source == "Solar")
+                {
+                    cmd.Parameters.AddWithValue(
+                        "@dimension", dimension);
+                }
+
+                using (var reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        if (source == "Solar")
+                        {
+                            DateTime storedDate = DateTime.ParseExact(
+                                reader["date"].ToString(),
+                                "yyyy-MM-dd",
+                                CultureInfo.InvariantCulture);
+
+                            dates.Add(storedDate);
+                        }
+                        else
+                        {
+                            // Use the existing UK timezone conversion
+                            // from DatabaseHistory.
+                            DateTime readingDate = ParseReadingDate(
+                                reader["interval_start"].ToString());
+
+                            dates.Add(readingDate.Date);
+                        }
+                    }
+                }
+            }
+
+            return dates;
+        }
+
     }
 }

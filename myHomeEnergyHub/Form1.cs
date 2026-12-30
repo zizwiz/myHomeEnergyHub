@@ -373,29 +373,29 @@ namespace myHomeEnergyHub
 
             var rows = BuildSolarRows(response, dimension, date);
 
-            dgvSolar.DataSource = rows;
+            //dgvSolar.DataSource = rows;
 
             foreach (var row in rows)
             {
                 Database.InsertSolarRow(row, dimension);
             }
 
-            if (dimension == "day")
-                BuildDailySolarChart(rows);
-            else if (dimension == "month")
-                BuildMonthlySolarChart(rows);
-            else if (dimension == "year")
-                BuildYearlySolarChart(rows);
+            //if (dimension == "day")
+            //    BuildDailySolarChart(rows);
+            //else if (dimension == "month")
+            //    BuildMonthlySolarChart(rows);
+            //else if (dimension == "year")
+            //    BuildYearlySolarChart(rows);
 
 
-            // Do after building the chart
-            if (dimension == "day")
-                ChartUtils.AddSunriseSunsetShading(chartSolar, date,
-                    double.Parse(txtbx_latitude.Text),
-                    double.Parse(txtbx_longitude.Text));
+            //// Do after building the chart
+            //if (dimension == "day")
+            //    ChartUtils.AddSunriseSunsetShading(chartSolar, date,
+            //        double.Parse(txtbx_latitude.Text),
+            //        double.Parse(txtbx_longitude.Text));
 
-            ChartUtils.ApplyXAxisLabels(chartSolar, rows, dimension);
-            ChartUtils.SetChartTitle(chartSolar, dimension, date, GetSelectedEnergySource());
+            //ChartUtils.ApplyXAxisLabels(chartSolar, rows, dimension);
+            //ChartUtils.SetChartTitle(chartSolar, dimension, date, GetSelectedEnergySource());
         }
 
 
@@ -606,13 +606,7 @@ namespace myHomeEnergyHub
 
                 int year = (int)clbYears.CheckedItems[0];
 
-                string dimension = "day";
-
-                if (rdoChartMonthly.Checked)
-                    dimension = "month";
-
-                if (rdoChartYearly.Checked)
-                    dimension = "year";
+                string dimension = GetSelectedChartDimension();
 
                 int month = 1;
                 int day = 1;
@@ -714,12 +708,17 @@ namespace myHomeEnergyHub
 
                 string source = GetSelectedEnergySource();
 
-                var years = DatabaseHistory.GetYears(source);
+                string dimension = GetSelectedChartDimension();
+
+                var years = DatabaseHistory.GetAvailableYears(
+                    source, dimension);
 
                 foreach (int year in years)
                 {
                     clbYears.Items.Add(year);
                 }
+
+                UpdateDateSelectionControls(dimension);
             }
             finally
             {
@@ -730,9 +729,6 @@ namespace myHomeEnergyHub
         private void clbYears_ItemCheck(
             object sender, ItemCheckEventArgs e)
         {
-            if (updatingDateLists)
-                return;
-
             BeginInvoke(new Action(() =>
             {
                 if (updatingDateLists)
@@ -762,13 +758,19 @@ namespace myHomeEnergyHub
 
                     string source = GetSelectedEnergySource();
 
-                    var months = DatabaseHistory.GetMonths(
-                        source, year);
+                    string dimension = GetSelectedChartDimension();
+
+                    if (dimension == "year")
+                        return;
+
+                    var months = DatabaseHistory.GetAvailableMonths(
+                        source,
+                        dimension,
+                        year);
 
                     foreach (int month in months)
                     {
-                        clbMonths.Items.Add(
-                            new MonthItem(month));
+                        clbMonths.Items.Add(new MonthItem(month));
                     }
                 }
                 catch (Exception ex)
@@ -782,13 +784,9 @@ namespace myHomeEnergyHub
             }));
         }
 
-        private void clbMonths_ItemCheck(
-            object sender, ItemCheckEventArgs e)
+        private void clbMonths_ItemCheck(object sender, ItemCheckEventArgs e)
         {
-            if (updatingDateLists)
-                return;
-
-            BeginInvoke(new Action(() =>
+           BeginInvoke(new Action(() =>
             {
                 if (updatingDateLists)
                     return;
@@ -819,8 +817,16 @@ namespace myHomeEnergyHub
 
                     string source = GetSelectedEnergySource();
 
-                    var days = DatabaseHistory.GetDays(
-                        source, year, month);
+                    string dimension = GetSelectedChartDimension();
+
+                    if (dimension != "day")
+                        return;
+
+                    var days = DatabaseHistory.GetAvailableDays(
+                        source,
+                        dimension,
+                        year,
+                        month);
 
                     foreach (int day in days)
                     {
@@ -868,6 +874,16 @@ namespace myHomeEnergyHub
 
         private void EnergySource_CheckedChanged(
             object sender, EventArgs e)
+        {
+            RadioButton radio = sender as RadioButton;
+
+            if (radio != null && radio.Checked)
+            {
+                LoadAvailableYears();
+            }
+        }
+
+        private void ChartDimension_CheckedChanged(object sender, EventArgs e)
         {
             RadioButton radio = sender as RadioButton;
 
@@ -1876,5 +1892,35 @@ namespace myHomeEnergyHub
 
             dgvRecoverySummary.ClearSelection();
         }
+
+        // helper to determine the selected chart type
+        private string GetSelectedChartDimension()
+        {
+            if (rdoChartDaily.Checked)
+                return "day";
+
+            if (rdoChartMonthly.Checked)
+                return "month";
+
+            if (rdoChartYearly.Checked)
+                return "year";
+
+            return "day";
+        }
+
+        private void UpdateDateSelectionControls(
+            string dimension)
+        {
+            clbYears.Enabled = true;
+
+            clbMonths.Enabled =
+                dimension == "day" ||
+                dimension == "month";
+
+            clbDays.Enabled =
+                dimension == "day";
+        }
+
+       
     }
 }

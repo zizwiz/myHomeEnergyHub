@@ -1306,6 +1306,7 @@ namespace myHomeEnergyHub
             this.rdoChartDaily.TabStop = true;
             this.rdoChartDaily.Text = "Daily";
             this.rdoChartDaily.UseVisualStyleBackColor = true;
+            this.rdoChartDaily.CheckedChanged += new System.EventHandler(this.ChartDimension_CheckedChanged);
             // 
             // rdoChartMonthly
             // 
@@ -1316,6 +1317,7 @@ namespace myHomeEnergyHub
             this.rdoChartMonthly.TabIndex = 15;
             this.rdoChartMonthly.Text = "Monthly";
             this.rdoChartMonthly.UseVisualStyleBackColor = true;
+            this.rdoChartMonthly.CheckedChanged += new System.EventHandler(this.ChartDimension_CheckedChanged);
             // 
             // rdoChartYearly
             // 
@@ -1326,6 +1328,7 @@ namespace myHomeEnergyHub
             this.rdoChartYearly.TabIndex = 16;
             this.rdoChartYearly.Text = "Yearly";
             this.rdoChartYearly.UseVisualStyleBackColor = true;
+            this.rdoChartYearly.CheckedChanged += new System.EventHandler(this.ChartDimension_CheckedChanged);
             // 
             // grpChartPeriod
             // 
