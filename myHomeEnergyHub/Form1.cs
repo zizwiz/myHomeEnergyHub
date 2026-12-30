@@ -361,8 +361,10 @@ namespace myHomeEnergyHub
             string deviceSn = txtbx_foxess_device_id.Text;
             DateTime date = dtSolarDate.Value;
 
-            string dimension = GetSelectedEnergySource();
-            
+            string dimension = "day";
+            if (rdobtn_monthly.Checked) dimension = "month";
+            if (rdobtn_annually.Checked) dimension = "year";
+
             // Reset overwrite mode BEFORE inserting
             Database.overwriteMode = OverwriteChoice.Ask;
 
