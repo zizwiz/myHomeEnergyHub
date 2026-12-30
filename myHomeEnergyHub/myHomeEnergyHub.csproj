@@ -52,6 +52,8 @@
     <Compile Include="Data\CompletenessReportRow.cs" />
     <Compile Include="Data\Database.cs" />
     <Compile Include="Data\DatabaseHistory.cs" />
+    <Compile Include="Data\FoxEssCompleteness.cs" />
+    <Compile Include="Data\FoxEssSnapshot.cs" />
     <Compile Include="Data\MissingPeriod.cs" />
     <Compile Include="Data\MissingReadingDownloader.cs" />
     <Compile Include="Data\MissingReadingFinder.cs" />

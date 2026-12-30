@@ -12,8 +12,10 @@ namespace myHomeEnergyHub.Data
         {
             var report = new List<CompletenessReportRow>();
 
-            var snapshot =
-                MissingReadingFinder.LoadSnapshot(fromUtc, toUtc);
+            var snapshot = MissingReadingFinder.LoadSnapshot(fromUtc, toUtc);
+
+            var foxSnapshot = FoxEssCompleteness.LoadSnapshot();
+
 
             if (fromUtc.Kind != DateTimeKind.Utc ||
                 toUtc.Kind != DateTimeKind.Utc)
@@ -107,7 +109,7 @@ namespace myHomeEnergyHub.Data
                     {
                         status = "Incomplete";
                     }
-
+                    
                     report.Add(new CompletenessReportRow
                     {
                         Date = day,
@@ -115,6 +117,13 @@ namespace myHomeEnergyHub.Data
                         ImportMissing = importMissing,
                         ExportMissing = exportMissing,
                         GasMissing = gasMissing,
+                        SolarDaily =
+                            FoxEssCompleteness.HasDailyReport(foxSnapshot, day) ? "Available" : "Missing",
+                        SolarMonthly =
+                            FoxEssCompleteness.HasMonthlyReport(foxSnapshot, day) ? "Available" : "Missing",
+
+                        SolarAnnual =
+                            FoxEssCompleteness.HasAnnualReport(foxSnapshot, day) ? "Available" : "Missing",
                         Status = status
                     });
                 }

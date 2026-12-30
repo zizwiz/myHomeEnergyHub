@@ -16,6 +16,12 @@ namespace myHomeEnergyHub.Data
 
         public string Status { get; set; }
 
+        public string SolarDaily { get; set; }
+
+        public string SolarMonthly { get; set; }
+
+        public string SolarAnnual { get; set; }
+
         public int TotalMissing
         {
             get

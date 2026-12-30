@@ -786,62 +786,62 @@ namespace myHomeEnergyHub
 
         private void clbMonths_ItemCheck(object sender, ItemCheckEventArgs e)
         {
-           BeginInvoke(new Action(() =>
-            {
-                if (updatingDateLists)
-                    return;
+            BeginInvoke(new Action(() =>
+             {
+                 if (updatingDateLists)
+                     return;
 
-                updatingDateLists = true;
+                 updatingDateLists = true;
 
-                try
-                {
-                    if (e.NewValue == CheckState.Checked)
-                    {
-                        for (int i = 0; i < clbMonths.Items.Count; i++)
-                        {
-                            if (i != e.Index)
-                                clbMonths.SetItemChecked(i, false);
-                        }
-                    }
+                 try
+                 {
+                     if (e.NewValue == CheckState.Checked)
+                     {
+                         for (int i = 0; i < clbMonths.Items.Count; i++)
+                         {
+                             if (i != e.Index)
+                                 clbMonths.SetItemChecked(i, false);
+                         }
+                     }
 
-                    clbDays.Items.Clear();
+                     clbDays.Items.Clear();
 
-                    if (clbYears.CheckedItems.Count == 0 ||
-                        clbMonths.CheckedItems.Count == 0)
-                        return;
+                     if (clbYears.CheckedItems.Count == 0 ||
+                         clbMonths.CheckedItems.Count == 0)
+                         return;
 
-                    int year = (int)clbYears.CheckedItems[0];
+                     int year = (int)clbYears.CheckedItems[0];
 
-                    int month =
-                        ((MonthItem)clbMonths.CheckedItems[0]).Number;
+                     int month =
+                         ((MonthItem)clbMonths.CheckedItems[0]).Number;
 
-                    string source = GetSelectedEnergySource();
+                     string source = GetSelectedEnergySource();
 
-                    string dimension = GetSelectedChartDimension();
+                     string dimension = GetSelectedChartDimension();
 
-                    if (dimension != "day")
-                        return;
+                     if (dimension != "day")
+                         return;
 
-                    var days = DatabaseHistory.GetAvailableDays(
-                        source,
-                        dimension,
-                        year,
-                        month);
+                     var days = DatabaseHistory.GetAvailableDays(
+                         source,
+                         dimension,
+                         year,
+                         month);
 
-                    foreach (int day in days)
-                    {
-                        clbDays.Items.Add(day);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message);
-                }
-                finally
-                {
-                    updatingDateLists = false;
-                }
-            }));
+                     foreach (int day in days)
+                     {
+                         clbDays.Items.Add(day);
+                     }
+                 }
+                 catch (Exception ex)
+                 {
+                     MessageBox.Show(ex.Message);
+                 }
+                 finally
+                 {
+                     updatingDateLists = false;
+                 }
+             }));
         }
 
         private void clbDays_ItemCheck(
@@ -933,7 +933,7 @@ namespace myHomeEnergyHub
                 area.AxisX.IntervalType = DateTimeIntervalType.Number;
                 area.AxisX.Interval = 1;
 
-               area.AxisX.Minimum = 0.5;
+                area.AxisX.Minimum = 0.5;
 
                 area.AxisX.Maximum = dimension == "month"
                     ? DateTime.DaysInMonth(date.Year, date.Month) + 0.5
@@ -976,15 +976,6 @@ namespace myHomeEnergyHub
                     "Feed-in", Color.Green,
                     rows, r => r.FeedIn, dimension, SeriesChartType.Column);
             }
-            
-            //if (dimension == "day")
-            //{
-            //    ChartUtils.AddSunriseSunsetShading(
-            //        chartDatabaseData,
-            //        date,
-            //        double.Parse(txtbx_latitude.Text),
-            //        double.Parse(txtbx_longitude.Text));
-            //}
 
             if (dimension == "day")
             {
@@ -1026,18 +1017,18 @@ namespace myHomeEnergyHub
             List<HistoryPoint> rows,
             Func<HistoryPoint, decimal?> valueSelector,
             string dimension,
-            SeriesChartType mySeriesChartType )
+            SeriesChartType mySeriesChartType)
         {
 
 
-           var series = new Series(name)
+            var series = new Series(name)
             {
                 ChartType = mySeriesChartType,
                 Color = color,
                 BorderWidth = 2,
                 XValueType = dimension == "day"
-                    ? ChartValueType.DateTime
-                    : ChartValueType.Double,
+                     ? ChartValueType.DateTime
+                     : ChartValueType.Double,
                 IsXValueIndexed = false
             };
 
@@ -1527,6 +1518,26 @@ namespace myHomeEnergyHub
             {
                 if (row.IsNewRow)
                     continue;
+                string[] solarColumns =
+                {
+                    "SolarDaily",
+                    "SolarMonthly",
+                    "SolarAnnual"
+                };
+
+                foreach (string column in solarColumns)
+                {
+                    if (dgvMissingReadings.Columns[column] == null)
+                        continue;
+
+                    string value =
+                        Convert.ToString(row.Cells[column].Value);
+
+                    row.Cells[column].Style.BackColor =
+                        value == "Available"
+                            ? Color.LightGreen
+                            : Color.LightCoral;
+                }
 
                 var item = row.DataBoundItem as CompletenessReportRow;
 
@@ -1551,7 +1562,7 @@ namespace myHomeEnergyHub
                         break;
                 }
             }
-            
+
             dgvMissingReadings.ClearSelection();
         }
 
@@ -1709,16 +1720,7 @@ namespace myHomeEnergyHub
                             txtbx_gas_serial_num.Text.Trim());
                 }
 
-                //MessageBox.Show(
-                //    "Recovery completed.\n\n" +
-                //    $"Electricity Import recovered: {savedImport}\n" +
-                //    $"Electricity Export recovered: {savedExport}\n" +
-                //    $"Gas recovered: {savedGas}",
-                //    "Recovery Results",
-                //    MessageBoxButtons.OK,
-                //    MessageBoxIcon.Information);
-
-                // Reload the database after recovery.
+               // Reload the database after recovery.
                 var snapshotAfter =
                     MissingReadingFinder.LoadSnapshot(
                         fromUtc, toUtc);
@@ -1921,6 +1923,6 @@ namespace myHomeEnergyHub
                 dimension == "day";
         }
 
-       
+
     }
 }
