@@ -1775,7 +1775,7 @@ namespace myHomeEnergyHub
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                MsgBox.Show(
                     "Unable to recover selected day:\n\n" +
                     ex.ToString(),
                     "Recovery Error",

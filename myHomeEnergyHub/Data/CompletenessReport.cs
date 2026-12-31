@@ -121,16 +121,16 @@ namespace myHomeEnergyHub.Data
                             FoxEssCompleteness.HasDailyReport(foxSnapshot, day) ? "Available" : "Missing",
                         SolarMonthly =
                             FoxEssCompleteness.HasMonthlyReport(foxSnapshot, day) ? "Available" : "Missing",
-
                         SolarAnnual =
-                            FoxEssCompleteness.HasAnnualReport(foxSnapshot, day) ? "Available" : "Missing",
+                            FoxEssCompleteness.HasAnnualReport(foxSnapshot, day.Year) ? "Available" : "Missing",
+
                         Status = status
                     });
                 }
 
                 day = nextDay;
             }
-
+            
             return report;
         }
     }

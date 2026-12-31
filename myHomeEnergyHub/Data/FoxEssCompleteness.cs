@@ -61,20 +61,23 @@ namespace myHomeEnergyHub.Data
 
             foreach (var record in records)
             {
-                if (record.Dimension == "day")
+                string dimension = record.Dimension.Trim().ToLowerInvariant();
+
+                if (dimension == "day")
                 {
-                    snapshot.Daily.Add(
-                        record.Date.Date);
+                    snapshot.Daily.Add(record.Date.Date);
                 }
-                else if (record.Dimension == "month")
+                else if (dimension == "month")
                 {
                     snapshot.Monthly.Add(
                         new DateTime(
                             record.Date.Year,
                             record.Date.Month,
                             1));
-
-
+                }
+                else if (dimension == "year")
+                {
+                    snapshot.Annual.Add(record.Date.Year);
                 }
             }
 
@@ -93,9 +96,9 @@ namespace myHomeEnergyHub.Data
             return snapshot.Monthly.Contains(month);
         }
 
-        public static bool HasAnnualReport(FoxEssSnapshot snapshot, DateTime date)
+        public static bool HasAnnualReport(FoxEssSnapshot snapshot, int year)
         {
-            return snapshot.Annual.Contains(date.Year);
+            return snapshot.Annual.Contains(year);
         }
     }
 }
