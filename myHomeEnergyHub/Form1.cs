@@ -373,7 +373,7 @@ namespace myHomeEnergyHub
 
             var rows = BuildSolarRows(response, dimension, date);
 
-            //dgvSolar.DataSource = rows;
+            if (rows == null) return; //No data available from Fox ESS
 
             foreach (var row in rows)
             {
@@ -469,9 +469,18 @@ namespace myHomeEnergyHub
             {
                 MsgBox.Show("Check the information sent is correct", "Error", MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
+                return null;
             }
 
             var rows = new List<SolarRow>();
+
+            if (response.result.Count < 1)
+            {
+                MsgBox.Show("No Data available for " + date.ToShortDateString(), "No Data", MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+                return null;
+            }
+
             int count = response.result[0].values.Length;
 
             for (int i = 0; i < count; i++)
